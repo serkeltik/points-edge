@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAPPHIRE VISTA // POINTS EDGE CALCULATOR</title>
+
+  <!-- Google Fonts: Tomorrow, Roboto Mono, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&family=Tomorrow:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Tomorrow', 'sans-serif'],
+            mono: ['"Roboto Mono"', 'monospace'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            hud: {
+              bg: '#050712',
+              black: '#000000',
+              panel: 'rgba(10, 15, 32, 0.78)',
+              cyan: '#00D9FF',
+              magenta: '#FF2A85',
+              purple: '#A855F7',
+              orange: '#FF6600',
+              green: '#00FF9F',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================
+       THE POINTS EDGE // RETRO-FUTURISTIC FLIGHT-DECK HUD CSS
+       ========================================================= */
+    :root {
+      --cyan: #00D9FF;
+      --magenta: #FF2A85;
+      --purple: #A855F7;
+      --orange: #FF6600;
+      --green: #00FF9F;
+      --bg-navy: #050712;
+      --bg-black: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #0b132b 0%, #050712 45%, #000000 100%);
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle Starfield Layer */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.55), transparent),
+        radial-gradient(1px 1px at 28% 42%, rgba(0, 217, 255, 0.45), transparent),
+        radial-gradient(1.5px 1.5px at 44% 12%, rgba(255, 255, 255, 0.6), transparent),
+        radial-gradient(1px 1px at 67% 25%, rgba(255, 42, 133, 0.4), transparent),
+        radial-gradient(1px 1px at 82% 14%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 91% 38%, rgba(0, 217, 255, 0.35), transparent),
+        radial-gradient(1px 1px at 19% 68%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(1px 1px at 56% 59%, rgba(168, 85, 247, 0.4), transparent),
+        radial-gradient(1px 1px at 74% 72%, rgba(255, 255, 255, 0.4), transparent);
+      background-size: 420px 420px;
+      opacity: 0.7;
+    }
+
+    /* Faint Horizontal CRT Scanlines Overlay */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.16) 3px,
+        rgba(0, 0, 0, 0.16) 4px
+      );
+      opacity: 0.45;
+    }
+
+    /* Vaporwave Perspective Grid Horizon along Bottom Edge */
+    .horizon-grid-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 210px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+    }
+
+    .horizon-grid {
+      position: absolute;
+      inset: -40px -25% -20px -25%;
+      background-image:
+        linear-gradient(to right, rgba(0, 217, 255, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 217, 255, 0.22) 1px, transparent 1px);
+      background-size: 48px 34px;
+      transform: perspective(320px) rotateX(62deg);
+      transform-origin: center bottom;
+    }
+
+    /* Metallic Chrome Headline */
+    .chrome-title {
+      font-family: 'Tomorrow', sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #ffffff 0%, #e0f7ff 38%, #7dd3fc 52%, #c084fc 78%, #ff2a85 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 12px rgba(0, 217, 255, 0.42)) drop-shadow(0 0 22px rgba(255, 42, 133, 0.25));
+    }
+
+    /* Glassmorphism Cockpit HUD Panel */
+    .hud-panel {
+      background: linear-gradient(160deg, rgba(11, 18, 38, 0.86) 0%, rgba(5, 8, 20, 0.92) 100%);
+      border: 1px solid rgba(0, 217, 255, 0.28);
+      box-shadow:
+        0 0 0 1px rgba(0, 217, 255, 0.08) inset,
+        0 12px 32px rgba(0, 0, 0, 0.65),
+        0 0 24px rgba(0, 217, 255, 0.07);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hud-chip-logo {
+      background: rgba(5, 12, 28, 0.85);
+      border: 1px solid rgba(0, 217, 255, 0.65);
+      box-shadow: 0 0 18px rgba(0, 217, 255, 0.28), inset 0 0 10px rgba(0, 217, 255, 0.12);
+    }
+
+    /* Custom Neon Range Sliders */
+    input[type="range"].hud-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].hud-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid var(--slider-accent, #00D9FF);
+      box-shadow: 0 0 10px var(--slider-accent, #00D9FF);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    input[type="range"].hud-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 16px var(--slider-accent, #00D9FF);
+    }
+
+    input[type="range"].hud-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid var(--slider-accent, #00D9FF);
+      box-shadow: 0 0 10px var(--slider-accent, #00D9FF);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    /* Hide native number input spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Interactive Flex Cards */
+    .flex-card {
+      transition: all 0.18s ease;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(8, 13, 28, 0.78);
+    }
+    .flex-card:hover {
+      border-color: rgba(0, 217, 255, 0.5);
+      transform: translateY(-1px);
+    }
+    .flex-card.active-purple {
+      border-color: #A855F7;
+      background: linear-gradient(145deg, rgba(168, 85, 247, 0.18) 0%, rgba(10, 14, 30, 0.92) 100%);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.28), inset 0 0 12px rgba(168, 85, 247, 0.12);
+    }
+    .flex-card.active-orange {
+      border-color: #FF6600;
+      background: linear-gradient(145deg, rgba(255, 102, 0, 0.18) 0%, rgba(10, 14, 30, 0.92) 100%);
+      box-shadow: 0 0 20px rgba(255, 102, 0, 0.28), inset 0 0 12px rgba(255, 102, 0, 0.12);
+    }
+    .flex-card.active-cyan {
+      border-color: #00D9FF;
+      background: linear-gradient(145deg, rgba(0, 217, 255, 0.18) 0%, rgba(10, 14, 30, 0.92) 100%);
+      box-shadow: 0 0 20px rgba(0, 217, 255, 0.28), inset 0 0 12px rgba(0, 217, 255, 0.12);
+    }
+    .flex-card.active-magenta {
+      border-color: #FF2A85;
+      background: linear-gradient(145deg, rgba(255, 42, 133, 0.18) 0%, rgba(10, 14, 30, 0.92) 100%);
+      box-shadow: 0 0 20px rgba(255, 42, 133, 0.28), inset 0 0 12px rgba(255, 42, 133, 0.12);
+    }
+
+    /* Valuation Pills */
+    .val-pill {
+      transition: all 0.15s ease;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.7);
+    }
+    .val-pill:hover {
+      border-color: rgba(0, 217, 255, 0.55);
+    }
+    .val-pill.active {
+      border-color: #00D9FF;
+      background: rgba(0, 217, 255, 0.16);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(0, 217, 255, 0.28);
+    }
+    .val-pill.active-orange {
+      border-color: #FF6600;
+      background: rgba(255, 102, 0, 0.18);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 102, 0, 0.32);
+    }
+
+    /* Custom Toggle Switch */
+    .toggle-track {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .toggle-thumb {
+      transition: transform 0.2s ease;
+    }
+
+    /* Toast Notification */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-white">
+  <!-- Background Effects -->
+  <div class="starfield" aria-hidden="true"></div>
+  <div class="horizon-grid-wrap" aria-hidden="true">
+    <div class="horizon-grid"></div>
+  </div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- Main Flight-Deck Container -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
+
+    <!-- =========================================================
+         HEADER LOCKUP
+         ========================================================= -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-cyan-500/20">
+      <div>
+        <div class="flex items-center gap-2.5 mb-1">
+          <span class="inline-block w-2 h-2 rounded-full bg-hud-green shadow-[0_0_8px_#00FF9F] animate-pulse"></span>
+          <span class="font-mono text-[11px] tracking-[0.2em] text-hud-cyan uppercase">Tactical Extraction Terminal // V3.0</span>
+        </div>
+        <h1 class="chrome-title text-3xl sm:text-5xl uppercase leading-none">SAPPHIRE VISTA</h1>
+        <div class="mt-2.5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1 rounded-md bg-cyan-950/50 border border-cyan-400/35 font-mono text-[11px] sm:text-xs text-cyan-100 tracking-wider">
+          <span class="text-hud-cyan font-semibold">CONCEPT SPEC //</span>
+          <span>$450 AF</span>
+          <span class="text-cyan-400/60">·</span>
+          <span>$0 AU (UP TO 2)</span>
+          <span class="text-cyan-400/60">·</span>
+          <span>VISA INFINITE</span>
+          <span class="text-cyan-400/60">·</span>
+          <span>$0 FX</span>
+        </div>
+      </div>
+
+      <!-- Upper-Right Points Edge Brand HUD Chip -->
+      <div class="hud-chip-logo self-start sm:self-center rounded-xl px-3.5 py-2.5 flex flex-col items-center justify-center shrink-0">
+        <!-- Inline SVG Points Edge Paper Plane + Dotted Orbital Arc -->
+        <svg width="56" height="34" viewBox="0 0 64 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="The Points Edge Logo">
+          <defs>
+            <linearGradient id="pePlaneGrad" x1="14" y1="28" x2="54" y2="6" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00D9FF" />
+              <stop offset="100%" stop-color="#FF2A85" />
+            </linearGradient>
+            <linearGradient id="peOrbitGrad" x1="6" y1="30" x2="58" y2="10" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00D9FF" />
+              <stop offset="55%" stop-color="#A855F7" />
+              <stop offset="100%" stop-color="#FF2A85" />
+            </linearGradient>
+          </defs>
+          <!-- Dotted Orbital Arc -->
+          <path d="M7 29C12 35 28 36 42 29C52 24 58 17 57 12" stroke="url(#peOrbitGrad)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 4.5" />
+          <!-- Paper Plane Mark -->
+          <path d="M13 18.5L51 6L37.5 29L29.5 21.5L13 18.5Z" stroke="url(#pePlaneGrad)" stroke-width="2" stroke-linejoin="round" fill="rgba(0, 217, 255, 0.14)" />
+          <path d="M51 6L29.5 21.5L28 28.5L33 24" stroke="#00D9FF" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+        <span class="font-display text-[10px] font-bold tracking-[0.22em] text-white mt-0.5">
+          THE <span class="text-hud-cyan">POINTS</span> EDGE
+        </span>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         HERO TELEMETRY READOUTS (4-COLUMN)
+         ========================================================= -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6" aria-label="Live Telemetry Readouts">
+      <!-- 1. Total Annual Points -->
+      <div class="hud-panel rounded-xl p-4 relative overflow-hidden">
+        <div class="text-[11px] font-mono uppercase tracking-widest text-slate-400">Total Annual Points</div>
+        <div id="heroAnnualPts" class="font-mono text-2xl sm:text-3xl font-bold text-hud-cyan mt-1 drop-shadow-[0_0_10px_rgba(0,217,255,0.45)]">0 UR</div>
+        <div class="flex items-center justify-between mt-2 text-xs font-mono text-slate-300">
+          <span id="heroMonthlyPts">0 UR / mo</span>
+          <span id="heroSubBadge" class="hidden px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 text-hud-orange text-[10px]">+75K SUB</span>
+        </div>
+      </div>
+
+      <!-- 2. Blended Earn Rate -->
+      <div class="hud-panel rounded-xl p-4 relative overflow-hidden">
+        <div class="text-[11px] font-mono uppercase tracking-widest text-slate-400">Blended Earn Velocity</div>
+        <div id="heroBlendedRate" class="font-mono text-2xl sm:text-3xl font-bold text-hud-magenta mt-1 drop-shadow-[0_0_10px_rgba(255,42,133,0.4)]">0.00X</div>
+        <div class="mt-2 text-xs font-mono text-slate-300 flex items-center justify-between">
+          <span id="heroAnnualSpend">$0 / yr spend</span>
+          <span class="text-[10px] text-slate-400">EXCL. SUB</span>
+        </div>
+      </div>
+
+      <!-- 3. Total Points Dollar Value -->
+      <div class="hud-panel rounded-xl p-4 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono uppercase tracking-widest text-slate-400">Points Dollar Value</span>
+          <span id="heroValTag" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-hud-cyan border border-cyan-500/30">@ 1.25¢</span>
+        </div>
+        <div id="heroPointsValue" class="font-mono text-2xl sm:text-3xl font-bold text-hud-orange mt-1 drop-shadow-[0_0_10px_rgba(255,102,0,0.4)]">$0</div>
+        <div class="mt-2 text-xs font-mono text-slate-300 flex items-center justify-between">
+          <span class="text-slate-400">1.25¢ Portal Floor:</span>
+          <span id="heroPortal125Value" class="text-hud-orange font-semibold">$0</span>
+        </div>
+      </div>
+
+      <!-- 4. Net Annual Value vs $450 AF -->
+      <div class="hud-panel rounded-xl p-4 relative overflow-hidden">
+        <div class="text-[11px] font-mono uppercase tracking-widest text-slate-400">Net Annual Value</div>
+        <div id="heroNetValue" class="font-mono text-2xl sm:text-3xl font-bold text-hud-green mt-1 drop-shadow-[0_0_10px_rgba(0,255,159,0.4)]">$0</div>
+        <div class="mt-2 text-xs font-mono flex items-center justify-between">
+          <span class="text-slate-400">vs. 2% Cash Back:</span>
+          <span id="heroVs2Pct" class="font-semibold text-hud-green">+$0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MAIN TWO-COLUMN WORKSPACE
+         ========================================================= -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+
+      <!-- LEFT COLUMN (7 cols): SPEND INPUTS & SLIDERS -->
+      <div class="lg:col-span-7 space-y-6">
+        <section class="hud-panel rounded-xl p-5">
+          <!-- Panel Header & Step Toggle -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-700/60">
+            <div>
+              <h2 class="font-display text-lg font-bold tracking-wider text-white uppercase flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-hud-orange rounded-full inline-block shadow-[0_0_8px_#FF6600]"></span>
+                Monthly Spend Payload
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Drag sliders or type exact monthly amounts to calibrate annual extraction.</p>
+            </div>
+
+            <!-- Slider Increment Toggle -->
+            <div class="inline-flex rounded-lg bg-slate-900/90 p-1 border border-slate-700/80 self-start sm:self-center">
+              <button type="button" id="step1000Btn" class="px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold transition-all bg-hud-orange/20 text-hud-orange border border-hud-orange/50">
+                $1,000 Step
+              </button>
+              <button type="button" id="step100Btn" class="px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+                $100 Fine-Tune
+              </button>
+            </div>
+          </div>
+
+          <!-- Master Monthly Budget Controller -->
+          <div class="mt-4 p-4 rounded-xl bg-slate-950/70 border border-hud-orange/40 shadow-[0_0_18px_rgba(255,102,0,0.08)]">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div>
+                <label for="masterBudgetInput" class="font-display text-xs uppercase tracking-widest text-hud-orange font-bold">
+                  Master Monthly Budget
+                </label>
+                <div class="text-[11px] font-mono text-slate-400" id="masterAnnualLabel">$36,000 / year total spend</div>
+              </div>
+              <div class="flex items-center bg-black/80 border border-hud-orange/60 rounded-lg px-3 py-1.5 focus-within:ring-2 focus-within:ring-hud-orange/50">
+                <span class="font-mono text-hud-orange font-bold mr-1">$</span>
+                <input
+                  type="number"
+                  id="masterBudgetInput"
+                  min="0"
+                  max="50000"
+                  step="50"
+                  value="3000"
+                  class="w-24 bg-transparent font-mono text-base font-bold text-white focus:outline-none text-right"
+                  aria-label="Master Monthly Budget in Dollars"
+                />
+                <span class="font-mono text-[11px] text-slate-400 ml-1.5">/mo</span>
+              </div>
+            </div>
+
+            <input
+              type="range"
+              id="masterBudgetSlider"
+              min="0"
+              max="20000"
+              step="1"
+              value="3000"
+              class="hud-slider"
+              style="--slider-accent: #FF6600;"
+              aria-label="Master Monthly Budget Slider"
+            />
+            <div class="flex justify-between font-mono text-[10px] text-slate-500 mt-1">
+              <span>$0</span>
+              <span>$5K</span>
+              <span>$10K</span>
+              <span>$15K</span>
+              <span>$20K/mo</span>
+            </div>
+
+            <!-- Quick Mission Loadout Presets -->
+            <div class="flex flex-wrap items-center gap-2 mt-3.5 pt-3 border-t border-slate-800/80">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mr-1">Loadouts:</span>
+              <button type="button" data-preset="family" class="preset-btn px-2.5 py-1 rounded-md font-mono text-[11px] bg-slate-900 hover:bg-cyan-500/20 text-cyan-200 border border-cyan-500/35 transition">
+                Family ($3K/mo)
+              </button>
+              <button type="button" data-preset="lifestyle" class="preset-btn px-2.5 py-1 rounded-md font-mono text-[11px] bg-slate-900 hover:bg-magenta-500/20 text-pink-200 border border-pink-500/35 transition">
+                Lifestyle ($5K/mo)
+              </button>
+              <button type="button" data-preset="velocity" class="preset-btn px-2.5 py-1 rounded-md font-mono text-[11px] bg-slate-900 hover:bg-purple-500/20 text-purple-200 border border-purple-500/35 transition">
+                High Velocity ($8K/mo)
+              </button>
+              <button type="button" data-preset="reset" class="preset-btn px-2.5 py-1 rounded-md font-mono text-[11px] bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-700 transition ml-auto">
+                Reset ($0)
+              </button>
+            </div>
+          </div>
+
+          <!-- 7 Individual Category Controls -->
+          <div id="categoriesContainer" class="mt-5 space-y-3.5">
+            <!-- Populated dynamically by JS for clean two-way sync -->
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN (5 cols): VISTA FLEX, VALUATION, CHART & AUDIT -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- SECTION A: VISTA FLEX // LOCK 1 ANNUAL PERK -->
+        <section class="hud-panel rounded-xl p-5">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-700/60">
+            <h2 class="font-display text-base font-bold tracking-wider text-white uppercase flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-hud-cyan rounded-full inline-block shadow-[0_0_8px_#00D9FF]"></span>
+              Vista Flex // Lock 1 Annual Perk
+            </h2>
+            <span class="font-mono text-[10px] text-hud-cyan uppercase tracking-wider">Pick 1 / Yr</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+            <!-- Flex 1: 2.0X Base Accelerator -->
+            <button type="button" data-flex="base2x" class="flex-card text-left rounded-xl p-3.5 relative">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-display text-xs font-bold uppercase tracking-wide text-purple-300">2.0X Base Accelerator</span>
+                <span class="flex-check hidden text-hud-green font-mono text-xs font-bold">● ACTIVE</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1 leading-snug">
+                First $30K/yr unbonused spend earns <span class="text-white font-semibold">2.0x</span> (+0.5x boost, up to +15K UR).
+              </p>
+              <!-- Live $30K Cap Progress Bar -->
+              <div class="mt-2.5">
+                <div class="flex justify-between font-mono text-[10px] text-slate-300 mb-1">
+                  <span id="cap2xText">$0 / $30,000 Cap</span>
+                  <span id="cap2xPct" class="text-purple-300">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="cap2xBar" class="h-full bg-hud-purple rounded-full transition-all duration-200" style="width: 0%;"></div>
+                </div>
+              </div>
+            </button>
+
+            <!-- Flex 2: 1.25¢ Hotels & Cars Portal -->
+            <button type="button" data-flex="portal125" class="flex-card text-left rounded-xl p-3.5 relative">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-display text-xs font-bold uppercase tracking-wide text-orange-300">1.25¢ Hotels &amp; Cars</span>
+                <span class="flex-check hidden text-hud-green font-mono text-xs font-bold">● ACTIVE</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1 leading-snug">
+                Fixed <span class="text-white font-semibold">1.25¢/pt</span> floor up to 150K UR/yr in Chase Travel (1.0¢ above).
+              </p>
+              <div class="mt-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-orange-500/15 border border-orange-400/40 font-mono text-[10px] text-orange-200">
+                ★ IHG Loyalty Plus Double-Dip
+              </div>
+            </button>
+
+            <!-- Flex 3: 6 Pooled Lounge Visits -->
+            <button type="button" data-flex="lounge" class="flex-card text-left rounded-xl p-3.5 relative">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-display text-xs font-bold uppercase tracking-wide text-cyan-300">6 Pooled Lounge Visits</span>
+                <span class="flex-check hidden text-hud-green font-mono text-xs font-bold">● ACTIVE</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1 leading-snug">
+                Priority Pass + Sapphire Lounges (<span class="text-white font-semibold">$180</span> est. value).
+              </p>
+              <div id="loungeUnlockBadge" class="mt-2.5 font-mono text-[10px] text-slate-400">
+                Unlimited + 1 Guest @ $50K spend
+              </div>
+            </button>
+
+            <!-- Flex 4: IHG Platinum + $150 Credit -->
+            <button type="button" data-flex="ihg" class="flex-card text-left rounded-xl p-3.5 relative">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-display text-xs font-bold uppercase tracking-wide text-pink-300">IHG Plat + $150 Credit</span>
+                <span class="flex-check hidden text-hud-green font-mono text-xs font-bold">● ACTIVE</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1 leading-snug">
+                IHG Platinum Elite + <span class="text-white font-semibold">$150</span> Loyalty Plus / The Edit credit (2-nt min).
+              </p>
+              <div class="mt-2.5 font-mono text-[10px] text-pink-200/80">
+                +$150 direct credit value
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- SECTION B: REDEMPTION VALUATION & WELCOME PAYLOAD -->
+        <section class="hud-panel rounded-xl p-5">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-700/60">
+            <h2 class="font-display text-base font-bold tracking-wider text-white uppercase flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-hud-green rounded-full inline-block shadow-[0_0_8px_#00FF9F]"></span>
+              Redemption Valuation
+            </h2>
+            <span class="font-mono text-[10px] text-slate-400 uppercase">CPP Selector</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mt-3.5">
+            <button type="button" data-val="1.00" class="val-pill rounded-lg px-3 py-2 text-left">
+              <div class="font-mono text-xs font-bold text-white">1.00¢ / pt</div>
+              <div class="text-[10px] text-slate-400">Cash / Base Portal</div>
+            </button>
+            <button type="button" data-val="1.25" class="val-pill rounded-lg px-3 py-2 text-left">
+              <div class="font-mono text-xs font-bold text-hud-orange">1.25¢ / pt</div>
+              <div class="text-[10px] text-slate-400">Portal Floor (≤150K UR)</div>
+            </button>
+            <button type="button" data-val="1.50" class="val-pill rounded-lg px-3 py-2 text-left">
+              <div class="font-mono text-xs font-bold text-hud-cyan">1.50¢ / pt</div>
+              <div class="text-[10px] text-slate-400">Transfer / Boost Avg</div>
+            </button>
+            <button type="button" data-val="1.75" class="val-pill rounded-lg px-3 py-2 text-left">
+              <div class="font-mono text-xs font-bold text-hud-green">1.75¢ / pt</div>
+              <div class="text-[10px] text-slate-400">Max Points Boost</div>
+            </button>
+          </div>
+
+          <!-- Preview Notice when 1.25¢ is selected without Portal Flex locked -->
+          <div id="portalPreviewNote" class="hidden mt-3 px-3 py-2 rounded-lg bg-orange-500/10 border border-orange-400/40 font-mono text-[11px] text-orange-200">
+            INFO: Previewing 1.25¢ Portal Floor (≤150K UR). Lock the <span class="text-white font-semibold">1.25¢ Hotels &amp; Cars</span> Vista Flex perk above to activate this floor in-mission.
+          </div>
+
+          <!-- Year-1 Welcome Payload Toggle -->
+          <div class="mt-4 pt-3.5 border-t border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <div class="font-display text-xs font-bold uppercase tracking-wide text-hud-orange">
+                Include Year-1 Welcome Payload
+              </div>
+              <div class="text-[11px] text-slate-400 font-mono">+75,000 UR after $5,000 spend</div>
+              <div id="subWarningBadge" class="hidden mt-1 font-mono text-[10px] text-amber-400">
+                ⚠ Annual spend below $5,000 minimum threshold
+              </div>
+            </div>
+            <button
+              type="button"
+              id="subToggleBtn"
+              role="switch"
+              aria-checked="false"
+              class="toggle-track relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-slate-600 bg-slate-800 focus:outline-none"
+              aria-label="Include Year-1 Welcome Payload"
+            >
+              <span id="subToggleThumb" class="toggle-thumb pointer-events-none inline-block h-5 w-5 translate-x-0 rounded-full bg-slate-300 shadow"></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- SECTION C: POINTS BREAKDOWN HORIZONTAL BAR CHART -->
+        <section class="hud-panel rounded-xl p-5">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-700/60">
+            <h2 class="font-display text-base font-bold tracking-wider text-white uppercase flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-hud-magenta rounded-full inline-block shadow-[0_0_8px_#FF2A85]"></span>
+              Points Extraction Breakdown
+            </h2>
+            <span class="font-mono text-[10px] text-slate-400 uppercase">Annual UR Share</span>
+          </div>
+          <div id="barChartContainer" class="mt-4 space-y-2.5">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- =========================================================
+         TACTICAL AUDIT: 2.0X BASE VS. 1.25¢ PORTAL + SHARE BAR
+         ========================================================= -->
+    <section class="hud-panel rounded-xl p-5 mt-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-700/60">
+        <div>
+          <h2 class="font-display text-base sm:text-lg font-bold tracking-wider text-white uppercase flex items-center gap-2">
+            <span class="w-1.5 h-5 bg-hud-green rounded-full inline-block shadow-[0_0_8px_#00FF9F]"></span>
+            Tactical Audit: 2.0X Base Accelerator vs. 1.25¢ Portal Floor
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Head-to-head dollar extraction for your exact spend profile (includes $200 Chase Travel credit, net of $450 AF).</p>
+        </div>
+
+        <!-- Shareable Output Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="copySummaryBtn" class="px-3.5 py-2 rounded-lg font-mono text-xs font-bold uppercase tracking-wider bg-hud-cyan/15 hover:bg-hud-cyan/25 text-hud-cyan border border-hud-cyan/60 shadow-[0_0_12px_rgba(0,217,255,0.2)] transition">
+            Copy Mission Summary
+          </button>
+          <button type="button" id="copyLinkBtn" class="px-3.5 py-2 rounded-lg font-mono text-xs font-bold uppercase tracking-wider bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-600 transition">
+            Copy Share Link
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+        <!-- Card 1: 2.0X Base @ 1.0¢ -->
+        <div id="auditBase100" class="rounded-xl p-4 bg-slate-950/75 border border-slate-700/70 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase text-purple-300 font-semibold">2.0X Base @ 1.00¢</span>
+            <span class="audit-badge hidden px-2 py-0.5 rounded bg-hud-green/20 border border-hud-green text-hud-green font-mono text-[10px] font-bold">OPTIMAL</span>
+          </div>
+          <div id="auditBase100Val" class="font-mono text-2xl font-bold text-white mt-1.5">$0</div>
+          <div id="auditBase100Pts" class="font-mono text-[11px] text-slate-400 mt-1">0 UR earned · Base cash/portal</div>
+        </div>
+
+        <!-- Card 2: 2.0X Base @ 1.5¢ Transfer -->
+        <div id="auditBase150" class="rounded-xl p-4 bg-slate-950/75 border border-slate-700/70 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase text-cyan-300 font-semibold">2.0X Base @ 1.50¢</span>
+            <span class="audit-badge hidden px-2 py-0.5 rounded bg-hud-green/20 border border-hud-green text-hud-green font-mono text-[10px] font-bold">OPTIMAL</span>
+          </div>
+          <div id="auditBase150Val" class="font-mono text-2xl font-bold text-white mt-1.5">$0</div>
+          <div id="auditBase150Pts" class="font-mono text-[11px] text-slate-400 mt-1">0 UR earned · Transfer / Boost avg</div>
+        </div>
+
+        <!-- Card 3: 1.25¢ Portal Floor (at 1.5x base) -->
+        <div id="auditPortal125" class="rounded-xl p-4 bg-slate-950/75 border border-slate-700/70 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase text-orange-300 font-semibold">1.25¢ Portal (1.5X Base)</span>
+            <span class="audit-badge hidden px-2 py-0.5 rounded bg-hud-green/20 border border-hud-green text-hud-green font-mono text-[10px] font-bold">OPTIMAL</span>
+          </div>
+          <div id="auditPortal125Val" class="font-mono text-2xl font-bold text-white mt-1.5">$0</div>
+          <div id="auditPortal125Pts" class="font-mono text-[11px] text-slate-400 mt-1">0 UR earned · ≤150K UR @ 1.25¢</div>
+        </div>
+      </div>
+
+      <div id="auditVerdictText" class="mt-4 px-3.5 py-2.5 rounded-lg bg-hud-green/10 border border-hud-green/35 font-mono text-xs text-emerald-100">
+        Calculating optimal extraction path...
+      </div>
+    </section>
+
+    <!-- =========================================================
+         BOTTOM HUD FOOTER STRIP
+         ========================================================= -->
+    <footer class="mt-8 rounded-xl border border-hud-cyan/40 bg-slate-950/85 px-4 py-3 text-center shadow-[0_0_20px_rgba(0,217,255,0.12)]">
+      <p class="font-display text-[11px] sm:text-xs tracking-[0.16em] text-cyan-100 uppercase">
+        <span class="text-hud-cyan font-bold">FREE AGENT PROTOCOL //</span>
+        ZERO MONTHLY COUPONS · LIFESTYLE EARN ENGINE · ADAPT YOUR PERK TO THE MISSION YEAR.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Floating Toast Feedback -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 px-4 py-2.5 rounded-lg bg-slate-950/95 border border-hud-green text-hud-green font-mono text-xs font-bold shadow-[0_0_20px_rgba(0,255,159,0.3)]">
+    COPIED TO CLIPBOARD
+  </div>
+
+  <!-- =========================================================
+       VANILLA JAVASCRIPT ENGINE (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Category Configuration
+      const CATEGORIES = [
+        {
+          id: 'travel',
+          param: 'tr',
+          name: 'Chase Travel Portal',
+          sub: 'Flights, Hotels & Cars',
+          rateLabel: '6X',
+          color: '#00D9FF',
+          badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/45',
+          maxSlider: 5000,
+        },
+        {
+          id: 'dining',
+          param: 'di',
+          name: 'Dining Worldwide',
+          sub: 'Restaurants, Bars & Takeout',
+          rateLabel: '3X',
+          color: '#FF2A85',
+          badgeClass: 'bg-pink-500/15 text-pink-300 border-pink-400/45',
+          maxSlider: 5000,
+        },
+        {
+          id: 'supermarkets',
+          param: 'su',
+          name: 'U.S. Supermarkets',
+          sub: '3X up to $12K/yr, then base rate',
+          rateLabel: '3X',
+          color: '#FF2A85',
+          badgeClass: 'bg-pink-500/15 text-pink-300 border-pink-400/45',
+          maxSlider: 4000,
+        },
+        {
+          id: 'entertainment',
+          param: 'en',
+          name: 'Entertainment & Streaming',
+          sub: 'Concerts, Sports, Movies & Streaming',
+          rateLabel: '3X',
+          color: '#FF2A85',
+          badgeClass: 'bg-pink-500/15 text-pink-300 border-pink-400/45',
+          maxSlider: 3000,
+        },
+        {
+          id: 'transit',
+          param: 'tn',
+          name: 'Transit & Commuting',
+          sub: 'Rideshare, Parking, Tolls & Rail',
+          rateLabel: '3X',
+          color: '#FF2A85',
+          badgeClass: 'bg-pink-500/15 text-pink-300 border-pink-400/45',
+          maxSlider: 3000,
+        },
+        {
+          id: 'fitness',
+          param: 'fi',
+          name: 'Fitness & Wellness',
+          sub: 'Gyms, Studios, Spas/Salons (No Medical)',
+          rateLabel: '3X',
+          color: '#FF2A85',
+          badgeClass: 'bg-pink-500/15 text-pink-300 border-pink-400/45',
+          maxSlider: 3000,
+        },
+        {
+          id: 'unbonused',
+          param: 'un',
+          name: 'Unbonused / Everything Else',
+          sub: '1.5X Base (2.0X ≤ $30K/yr w/ Accelerator)',
+          rateLabel: '1.5X',
+          color: '#A855F7',
+          badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-400/45',
+          maxSlider: 10000,
+        }
+      ];
+
+      // Presets (Monthly $)
+      const PRESETS = {
+        family:    { travel: 200, dining: 500,  supermarkets: 700,  entertainment: 150, transit: 150, fitness: 150, unbonused: 1150 },
+        lifestyle: { travel: 400, dining: 900,  supermarkets: 1000, entertainment: 300, transit: 300, fitness: 300, unbonused: 1800 },
+        velocity:  { travel: 700, dining: 1200, supermarkets: 1200, entertainment: 400, transit: 400, fitness: 400, unbonused: 3700 },
+        reset:     { travel: 0,   dining: 0,    supermarkets: 0,    entertainment: 0,   transit: 0,   fitness: 0,   unbonused: 0 }
+      };
+
+      // Application State
+      const state = {
+        monthly: { ...PRESETS.family },
+        sliderStep: 1000,
+        flexPerk: 'portal125', // 'base2x' | 'portal125' | 'lounge' | 'ihg'
+        valuation: 1.25,       // 1.00 | 1.25 | 1.50 | 1.75
+        includeSub: false
+      };
+
+      // Formatting Helpers
+      const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
+      const fmtUSD = (n) => {
+        const rounded = Math.round(n);
+        return (rounded < 0 ? '-$' : '$') + Math.abs(rounded).toLocaleString('en-US');
+      };
+      const fmtSignedUSD = (n) => {
+        const rounded = Math.round(n);
+        if (rounded > 0) return '+$' + rounded.toLocaleString('en-US');
+        if (rounded < 0) return '-$' + Math.abs(rounded).toLocaleString('en-US');
+        return '$0';
+      };
+
+      // Snap helper for slider drag
+      function snapToStep(val, step) {
+        return Math.round(val / step) * step;
+      }
+
+      // Compute Portal 1.25c Value (first 150,000 UR at $0.0125, excess at $0.0100)
+      function calcPortal125Dollars(totalPts) {
+        const boostedPts = Math.min(totalPts, 150000);
+        const excessPts = Math.max(0, totalPts - 150000);
+        return boostedPts * 0.0125 + excessPts * 0.0100;
+      }
+
+      // Core Calculation Engine for any given flexPerk mode
+      function calculateExtraction(monthlyObj, flexPerk, includeSub) {
+        const annual = {};
+        let totalAnnualSpend = 0;
+        CATEGORIES.forEach((cat) => {
+          const val = Math.max(0, Number(monthlyObj[cat.id]) || 0);
+          annual[cat.id] = val * 12;
+          totalAnnualSpend += annual[cat.id];
+        });
+
+        const travelPts = annual.travel * 6.0;
+        const diningPts = annual.dining * 3.0;
+        const entertainmentPts = annual.entertainment * 3.0;
+        const transitPts = annual.transit * 3.0;
+        const fitnessPts = annual.fitness * 3.0;
+
+        // Supermarket $12,000/yr cap logic
+        const super3xSpend = Math.min(annual.supermarkets, 12000);
+        const superOverflow = Math.max(0, annual.supermarkets - 12000);
+
+        const isBase2x = flexPerk === 'base2x';
+        const totalBaseEligible = annual.unbonused + superOverflow;
+        const cap2xUsed = Math.min(totalBaseEligible, 30000);
+
+        let unbonusedPts = 0;
+        let superOverflowPts = 0;
+
+        if (isBase2x) {
+          // Allocate $30K 2.0x cap to direct unbonused first, then supermarket overflow
+          const unb2x = Math.min(annual.unbonused, 30000);
+          const unb15x = Math.max(0, annual.unbonused - 30000);
+          const remCap = Math.max(0, 30000 - unb2x);
+          const ovf2x = Math.min(superOverflow, remCap);
+          const ovf15x = Math.max(0, superOverflow - ovf2x);
+
+          unbonusedPts = unb2x * 2.0 + unb15x * 1.5;
+          superOverflowPts = ovf2x * 2.0 + ovf15x * 1.5;
+        } else {
+          unbonusedPts = annual.unbonused * 1.5;
+          superOverflowPts = superOverflow * 1.5;
+        }
+
+        const supermarketsPts = super3xSpend * 3.0 + superOverflowPts;
+
+        const ptsByCat = {
+          travel: travelPts,
+          dining: diningPts,
+          supermarkets: supermarketsPts,
+          entertainment: entertainmentPts,
+          transit: transitPts,
+          fitness: fitnessPts,
+          unbonused: unbonusedPts
+        };
+
+        const spendPts = Object.values(ptsByCat).reduce((a, b) => a + b, 0);
+        const subQualified = includeSub && totalAnnualSpend >= 5000;
+        const subPts = subQualified ? 75000 : 0;
+        const totalPts = spendPts + subPts;
+        const blendedRate = totalAnnualSpend > 0 ? spendPts / totalAnnualSpend : 0;
+
+        return {
+          annual,
+          totalAnnualSpend,
+          ptsByCat,
+          spendPts,
+          subPts,
+          subQualified,
+          totalPts,
+          blendedRate,
+          superOverflow,
+          cap2xUsed
+        };
+      }
+
+      // Compute dollar value at selected valuation rate
+      function calcPointsDollarValue(totalPts, valuation) {
+        if (valuation === 1.25) {
+          return calcPortal125Dollars(totalPts);
+        }
+        return totalPts * (valuation / 100);
+      }
+
+      // Build Category Input Rows
+      function renderCategoryControls() {
+        const container = document.getElementById('categoriesContainer');
+        container.innerHTML = '';
+
+        CATEGORIES.forEach((cat) => {
+          const row = document.createElement('div');
+          row.className = 'p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/90 hover:border-slate-700 transition';
+          row.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span id="badge-${cat.id}" class="px-2 py-0.5 rounded font-mono text-xs font-bold border ${cat.badgeClass}">${cat.rateLabel}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-display text-xs sm:text-sm font-bold text-white uppercase tracking-wide">${cat.name}</span>
+                    ${cat.id === 'supermarkets' ? '<span id="superCapBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 font-mono text-[10px] text-amber-300">$12K CAP REACHED</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-400 truncate">${cat.sub}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center bg-black/75 border border-slate-700 rounded-lg px-2.5 py-1 focus-within:border-hud-cyan">
+                <span class="font-mono text-slate-400 text-xs mr-1">$</span>
+                <input
+                  type="number"
+                  id="input-${cat.id}"
+                  min="0"
+                  max="50000"
+                  step="50"
+                  value="${state.monthly[cat.id]}"
+                  class="w-20 bg-transparent font-mono text-sm font-bold text-white text-right focus:outline-none"
+                  aria-label="${cat.name} monthly spend"
+                />
+                <span class="font-mono text-[10px] text-slate-500 ml-1">/mo</span>
+              </div>
+            </div>
+
+            <input
+              type="range"
+              id="slider-${cat.id}"
+              min="0"
+              max="${cat.maxSlider}"
+              step="1"
+              value="${Math.min(state.monthly[cat.id], cat.maxSlider)}"
+              class="hud-slider"
+              style="--slider-accent: ${cat.color};"
+              aria-label="${cat.name} monthly slider"
+            />
+
+            <div class="flex items-center justify-between mt-1.5 font-mono text-[11px]">
+              <span id="annual-spend-${cat.id}" class="text-slate-400">$0 / yr</span>
+              <span id="annual-pts-${cat.id}" class="font-semibold" style="color: ${cat.color};">0 UR / yr</span>
+            </div>
+          `;
+          container.appendChild(row);
+
+          // Bind numeric input
+          const numInput = row.querySelector(`#input-${cat.id}`);
+          const slider = row.querySelector(`#slider-${cat.id}`);
+
+          numInput.addEventListener('input', () => {
+            const val = Math.max(0, parseFloat(numInput.value) || 0);
+            state.monthly[cat.id] = val;
+            slider.value = Math.min(val, cat.maxSlider);
+            updateUI(true);
+          });
+
+          // Bind slider with step snapping
+          slider.addEventListener('input', () => {
+            const raw = parseFloat(slider.value) || 0;
+            const snapped = snapToStep(raw, state.sliderStep);
+            slider.value = snapped;
+            state.monthly[cat.id] = snapped;
+            numInput.value = snapped;
+            updateUI(true);
+          });
+        });
+      }
+
+      // Sync Master Budget from Categories
+      function syncMasterFromCategories() {
+        const totalMo = CATEGORIES.reduce((sum, c) => sum + (Number(state.monthly[c.id]) || 0), 0);
+        const masterInput = document.getElementById('masterBudgetInput');
+        const masterSlider = document.getElementById('masterBudgetSlider');
+        masterInput.value = Math.round(totalMo);
+        masterSlider.value = Math.min(Math.round(totalMo), 20000);
+        document.getElementById('masterAnnualLabel').textContent = `${fmtUSD(totalMo * 12)} / year total spend`;
+      }
+
+      // Scale Categories proportionally when Master Budget changes
+      function applyMasterBudget(newMonthlyTotal) {
+        const target = Math.max(0, Math.round(newMonthlyTotal));
+        const currentTotal = CATEGORIES.reduce((sum, c) => sum + (Number(state.monthly[c.id]) || 0), 0);
+
+        if (target === 0) {
+          CATEGORIES.forEach((c) => { state.monthly[c.id] = 0; });
+        } else if (currentTotal === 0) {
+          state.monthly.unbonused = target;
+        } else {
+          let runningSum = 0;
+          CATEGORIES.forEach((c, idx) => {
+            if (idx === CATEGORIES.length - 1) {
+              state.monthly[c.id] = Math.max(0, target - runningSum);
+            } else {
+              const scaled = Math.round((state.monthly[c.id] / currentTotal) * target);
+              state.monthly[c.id] = scaled;
+              runningSum += scaled;
+            }
+          });
+        }
+
+        // Push updated values to category inputs & sliders
+        CATEGORIES.forEach((c) => {
+          const inp = document.getElementById(`input-${c.id}`);
+          const sld = document.getElementById(`slider-${c.id}`);
+          if (inp) inp.value = state.monthly[c.id];
+          if (sld) sld.value = Math.min(state.monthly[c.id], c.maxSlider);
+        });
+
+        updateUI(false);
+      }
+
+      // Sync URL Query Parameters for Shareability
+      function syncURL() {
+        try {
+          const params = new URLSearchParams();
+          CATEGORIES.forEach((c) => params.set(c.param, Math.round(state.monthly[c.id])));
+          params.set('flex', state.flexPerk);
+          params.set('val', state.valuation.toFixed(2));
+          params.set('sub', state.includeSub ? '1' : '0');
+          const newUrl = `${window.location.pathname}?${params.toString()}`;
+          window.history.replaceState({}, '', newUrl);
+        } catch (e) {
+          // Safely ignore in restricted sandbox/iFrame environments
+        }
+      }
+
+      // Load State from URL Query Parameters if present
+      function loadFromURL() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          let hasAnyCat = false;
+          CATEGORIES.forEach((c) => {
+            if (params.has(c.param)) {
+              const v = parseFloat(params.get(c.param));
+              if (!isNaN(v) && v >= 0) {
+                state.monthly[c.id] = v;
+                hasAnyCat = true;
+              }
+            }
+          });
+          if (params.has('flex')) {
+            const f = params.get('flex');
+            if (['base2x', 'portal125', 'lounge', 'ihg'].includes(f)) state.flexPerk = f;
+          }
+          if (params.has('val')) {
+            const v = parseFloat(params.get('val'));
+            if ([1.00, 1.25, 1.50, 1.75].includes(v)) state.valuation = v;
+          }
+          if (params.has('sub')) {
+            state.includeSub = params.get('sub') === '1';
+          }
+          if (hasAnyCat) {
+            CATEGORIES.forEach((c) => {
+              const inp = document.getElementById(`input-${c.id}`);
+              const sld = document.getElementById(`slider-${c.id}`);
+              if (inp) inp.value = state.monthly[c.id];
+              if (sld) sld.value = Math.min(state.monthly[c.id], c.maxSlider);
+            });
+          }
+        } catch (e) {
+          // Ignore malformed query params
+        }
+      }
+
+      // Show Toast Notification
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      // Copy Text Helper (iFrame-safe using execCommand)
+      function copyToClipboard(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        } catch (err) {
+          showToast('COPY FAILED — PLEASE COPY MANUALLY');
+        }
+      }
+
+      // Main UI Update Loop
+      function updateUI(shouldSyncMaster) {
+        if (shouldSyncMaster) {
+          syncMasterFromCategories();
+        } else {
+          const totalMo = CATEGORIES.reduce((sum, c) => sum + (Number(state.monthly[c.id]) || 0), 0);
+          document.getElementById('masterAnnualLabel').textContent = `${fmtUSD(totalMo * 12)} / year total spend`;
+        }
+
+        const res = calculateExtraction(state.monthly, state.flexPerk, state.includeSub);
+
+        // 1. Update Individual Category Readouts & Badges
+        CATEGORIES.forEach((cat) => {
+          document.getElementById(`annual-spend-${cat.id}`).textContent = `${fmtUSD(res.annual[cat.id])} / yr`;
+          document.getElementById(`annual-pts-${cat.id}`).textContent = `${fmtInt(res.ptsByCat[cat.id])} UR / yr`;
+        });
+
+        // Supermarket $12K Cap Badge
+        const superCapBadge = document.getElementById('superCapBadge');
+        if (res.superOverflow > 0) {
+          superCapBadge.classList.remove('hidden');
+          superCapBadge.textContent = `$12K CAP HIT (+${fmtUSD(res.superOverflow)} @ BASE)`;
+        } else {
+          superCapBadge.classList.add('hidden');
+        }
+
+        // Unbonused Badge (1.5X vs 2.0X)
+        const unbBadge = document.getElementById('badge-unbonused');
+        if (state.flexPerk === 'base2x') {
+          unbBadge.textContent = '2.0X';
+          unbBadge.className = 'px-2 py-0.5 rounded font-mono text-xs font-bold border bg-purple-500/25 text-purple-200 border-purple-400 shadow-[0_0_8px_rgba(168,85,247,0.45)]';
+        } else {
+          unbBadge.textContent = '1.5X';
+          unbBadge.className = 'px-2 py-0.5 rounded font-mono text-xs font-bold border bg-purple-500/15 text-purple-300 border-purple-400/45';
+        }
+
+        // 2. Update Vista Flex Cards
+        const activeClasses = {
+          base2x: 'active-purple',
+          portal125: 'active-orange',
+          lounge: 'active-cyan',
+          ihg: 'active-magenta'
+        };
+        document.querySelectorAll('.flex-card').forEach((btn) => {
+          const f = btn.dataset.flex;
+          btn.classList.remove('active-purple', 'active-orange', 'active-cyan', 'active-magenta');
+          const check = btn.querySelector('.flex-check');
+          if (f === state.flexPerk) {
+            btn.classList.add(activeClasses[f]);
+            check.classList.remove('hidden');
+          } else {
+            check.classList.add('hidden');
+          }
+        });
+
+        // 2X Cap Progress Bar
+        const capPct = Math.min(100, Math.round((res.cap2xUsed / 30000) * 100));
+        document.getElementById('cap2xText').textContent = `${fmtUSD(res.cap2xUsed)} / $30,000 Cap`;
+        document.getElementById('cap2xPct').textContent = `${capPct}%`;
+        document.getElementById('cap2xBar').style.width = `${capPct}%`;
+
+        // Lounge $50K Unlimited Unlock Badge
+        const loungeBadge = document.getElementById('loungeUnlockBadge');
+        if (res.totalAnnualSpend >= 50000) {
+          loungeBadge.className = 'mt-2.5 inline-block px-2 py-0.5 rounded bg-hud-green/15 border border-hud-green/60 font-mono text-[10px] font-bold text-hud-green';
+          loungeBadge.textContent = '★ UNLIMITED + 1 GUEST UNLOCKED';
+        } else {
+          loungeBadge.className = 'mt-2.5 font-mono text-[10px] text-slate-400';
+          loungeBadge.textContent = `Unlimited + 1 Guest @ $50K (${fmtUSD(50000 - res.totalAnnualSpend)} away)`;
+        }
+
+        // 3. Update Valuation Pills & Preview Note
+        document.querySelectorAll('.val-pill').forEach((btn) => {
+          const v = parseFloat(btn.dataset.val);
+          btn.classList.remove('active', 'active-orange');
+          if (v === state.valuation) {
+            btn.classList.add(v === 1.25 ? 'active-orange' : 'active');
+          }
+        });
+
+        const previewNote = document.getElementById('portalPreviewNote');
+        if (state.valuation === 1.25 && state.flexPerk !== 'portal125') {
+          previewNote.classList.remove('hidden');
+        } else {
+          previewNote.classList.add('hidden');
+        }
+
+        // Welcome Payload Toggle UI
+        const subBtn = document.getElementById('subToggleBtn');
+        const subThumb = document.getElementById('subToggleThumb');
+        const subWarn = document.getElementById('subWarningBadge');
+        const heroSubBadge = document.getElementById('heroSubBadge');
+
+        subBtn.setAttribute('aria-checked', String(state.includeSub));
+        if (state.includeSub) {
+          subBtn.classList.add('bg-hud-orange/30', 'border-hud-orange');
+          subBtn.classList.remove('bg-slate-800', 'border-slate-600');
+          subThumb.classList.add('translate-x-5', 'bg-hud-orange');
+          subThumb.classList.remove('translate-x-0', 'bg-slate-300');
+        } else {
+          subBtn.classList.remove('bg-hud-orange/30', 'border-hud-orange');
+          subBtn.classList.add('bg-slate-800', 'border-slate-600');
+          subThumb.classList.remove('translate-x-5', 'bg-hud-orange');
+          subThumb.classList.add('translate-x-0', 'bg-slate-300');
+        }
+
+        if (state.includeSub && res.totalAnnualSpend < 5000) {
+          subWarn.classList.remove('hidden');
+        } else {
+          subWarn.classList.add('hidden');
+        }
+
+        if (res.subQualified) {
+          heroSubBadge.classList.remove('hidden');
+        } else {
+          heroSubBadge.classList.add('hidden');
+        }
+
+        // 4. Hero Telemetry Readouts
+        const ptsValue = calcPointsDollarValue(res.totalPts, state.valuation);
+        const portal125Val = calcPortal125Dollars(res.totalPts);
+        const perkCashVal = state.flexPerk === 'lounge' ? 180 : (state.flexPerk === 'ihg' ? 150 : 0);
+        const netAnnualVal = ptsValue + 200 + perkCashVal - 450;
+        const cashBack2Pct = res.totalAnnualSpend * 0.02;
+        const deltaVs2Pct = netAnnualVal - cashBack2Pct;
+
+        document.getElementById('heroAnnualPts').textContent = `${fmtInt(res.totalPts)} UR`;
+        document.getElementById('heroMonthlyPts').textContent = `${fmtInt(res.totalPts / 12)} UR / mo`;
+        document.getElementById('heroBlendedRate').textContent = `${res.blendedRate.toFixed(2)}X`;
+        document.getElementById('heroAnnualSpend').textContent = `${fmtUSD(res.totalAnnualSpend)} / yr spend`;
+        document.getElementById('heroValTag').textContent = `@ ${state.valuation.toFixed(2)}¢`;
+        document.getElementById('heroPointsValue').textContent = fmtUSD(ptsValue);
+        document.getElementById('heroPortal125Value').textContent = fmtUSD(portal125Val);
+
+        const netEl = document.getElementById('heroNetValue');
+        netEl.textContent = fmtSignedUSD(netAnnualVal);
+        netEl.className = `font-mono text-2xl sm:text-3xl font-bold mt-1 ${
+          netAnnualVal >= 0
+            ? 'text-hud-green drop-shadow-[0_0_10px_rgba(0,255,159,0.4)]'
+            : 'text-rose-400 drop-shadow-[0_0_10px_rgba(251,113,133,0.4)]'
+        }`;
+
+        const vsEl = document.getElementById('heroVs2Pct');
+        vsEl.textContent = fmtSignedUSD(deltaVs2Pct);
+        vsEl.className = `font-semibold ${deltaVs2Pct >= 0 ? 'text-hud-green' : 'text-rose-400'}`;
+
+        // 5. Render Horizontal Bar Chart
+        renderBarChart(res);
+
+        // 6. Tactical Audit: 2.0X Base vs. 1.25¢ Portal
+        renderTacticalAudit();
+
+        // 7. Sync URL
+        syncURL();
+      }
+
+      // Render Pure-CSS Neon Horizontal Bar Breakdown
+      function renderBarChart(res) {
+        const container = document.getElementById('barChartContainer');
+        const rows = CATEGORIES.map((c) => ({
+          label: c.name,
+          pts: res.ptsByCat[c.id],
+          color: c.color
+        }));
+        if (res.subQualified) {
+          rows.push({ label: 'Welcome Payload (Yr 1)', pts: 75000, color: '#FF6600' });
+        }
+
+        const maxPts = Math.max(1, ...rows.map((r) => r.pts));
+        const totalPts = Math.max(1, res.totalPts);
+
+        container.innerHTML = rows.map((r) => {
+          const widthPct = res.totalPts > 0 ? Math.max(r.pts > 0 ? 2 : 0, (r.pts / maxPts) * 100) : 0;
+          const sharePct = res.totalPts > 0 ? ((r.pts / totalPts) * 100).toFixed(1) : '0.0';
+          return `
+            <div>
+              <div class="flex items-center justify-between font-mono text-[11px] mb-1">
+                <span class="text-slate-300 truncate pr-2">${r.label}</span>
+                <span class="text-white font-semibold shrink-0">${fmtInt(r.pts)} UR <span class="text-slate-500">(${sharePct}%)</span></span>
+              </div>
+              <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                <div class="h-full rounded-full transition-all duration-200" style="width: ${widthPct}%; background: ${r.color}; box-shadow: 0 0 8px ${r.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Head-to-Head Tactical Audit (2.0X Base vs 1.25¢ Portal)
+      function renderTacticalAudit() {
+        const baseRes = calculateExtraction(state.monthly, 'base2x', state.includeSub);
+        const portalRes = calculateExtraction(state.monthly, 'portal125', state.includeSub);
+
+        // Net annual dollar values (Points Value + $200 Credit - $450 AF)
+        const base100Net = baseRes.totalPts * 0.0100 + 200 - 450;
+        const base150Net = baseRes.totalPts * 0.0150 + 200 - 450;
+        const portal125Net = calcPortal125Dollars(portalRes.totalPts) + 200 - 450;
+
+        document.getElementById('auditBase100Val').textContent = fmtSignedUSD(base100Net);
+        document.getElementById('auditBase100Pts').textContent = `${fmtInt(baseRes.totalPts)} UR · ${fmtUSD(baseRes.totalPts * 0.01)} pts value`;
+
+        document.getElementById('auditBase150Val').textContent = fmtSignedUSD(base150Net);
+        document.getElementById('auditBase150Pts').textContent = `${fmtInt(baseRes.totalPts)} UR · ${fmtUSD(baseRes.totalPts * 0.015)} pts value`;
+
+        document.getElementById('auditPortal125Val').textContent = fmtSignedUSD(portal125Net);
+        document.getElementById('auditPortal125Pts').textContent = `${fmtInt(portalRes.totalPts)} UR · ${fmtUSD(calcPortal125Dollars(portalRes.totalPts))} pts value`;
+
+        // Highlight optimal choice
+        const cards = [
+          { id: 'auditBase100', val: base100Net },
+          { id: 'auditBase150', val: base150Net },
+          { id: 'auditPortal125', val: portal125Net }
+        ];
+        const maxVal = Math.max(base100Net, base150Net, portal125Net);
+
+        cards.forEach((c) => {
+          const el = document.getElementById(c.id);
+          const badge = el.querySelector('.audit-badge');
+          if (c.val === maxVal && baseRes.totalAnnualSpend > 0) {
+            el.className = 'rounded-xl p-4 bg-emerald-950/30 border border-hud-green shadow-[0_0_18px_rgba(0,255,159,0.2)] transition-all';
+            badge.classList.remove('hidden');
+          } else {
+            el.className = 'rounded-xl p-4 bg-slate-950/75 border border-slate-700/70 transition-all';
+            badge.classList.add('hidden');
+          }
+        });
+
+        const verdict = document.getElementById('auditVerdictText');
+        if (baseRes.totalAnnualSpend === 0) {
+          verdict.textContent = 'ENTER MONTHLY SPEND TO RUN TACTICAL AUDIT.';
+          return;
+        }
+
+        const boostPts = baseRes.totalPts - portalRes.totalPts;
+        if (portal125Net > base100Net) {
+          const portalEdgeVs100 = portal125Net - base100Net;
+          const transferEdge = base150Net - portal125Net;
+          verdict.innerHTML = `<span class="text-hud-green font-bold">AUDIT VERDICT:</span> For portal/cash redemptions, <span class="text-hud-orange font-bold">1.25¢ Portal Floor</span> beats 2.0X Base (@ 1.0¢) by <span class="text-white font-bold">${fmtUSD(portalEdgeVs100)}/yr</span>. If you transfer points at 1.50¢+, <span class="text-hud-cyan font-bold">2.0X Base Accelerator</span> (+${fmtInt(boostPts)} UR) pulls ahead by <span class="text-white font-bold">${fmtUSD(transferEdge)}/yr</span>.`;
+        } else {
+          verdict.innerHTML = `<span class="text-hud-green font-bold">AUDIT VERDICT:</span> Your high unbonused spend makes <span class="text-purple-300 font-bold">2.0X Base Accelerator</span> (+${fmtInt(boostPts)} UR) the dominant play across both base and transfer redemptions.`;
+        }
+      }
+
+      // Bind Event Listeners
+      function initEvents() {
+        // Step Toggle Buttons
+        const step1000Btn = document.getElementById('step1000Btn');
+        const step100Btn = document.getElementById('step100Btn');
+
+        function setStepMode(step) {
+          state.sliderStep = step;
+          if (step === 1000) {
+            step1000Btn.className = 'px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold transition-all bg-hud-orange/20 text-hud-orange border border-hud-orange/50';
+            step100Btn.className = 'px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold transition-all text-slate-400 hover:text-white border border-transparent';
+          } else {
+            step100Btn.className = 'px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold transition-all bg-hud-cyan/20 text-hud-cyan border border-hud-cyan/50';
+            step1000Btn.className = 'px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold transition-all text-slate-400 hover:text-white border border-transparent';
+          }
+        }
+        step1000Btn.addEventListener('click', () => setStepMode(1000));
+        step100Btn.addEventListener('click', () => setStepMode(100));
+
+        // Master Budget Input & Slider
+        const masterInput = document.getElementById('masterBudgetInput');
+        const masterSlider = document.getElementById('masterBudgetSlider');
+
+        masterInput.addEventListener('input', () => {
+          const val = Math.max(0, parseFloat(masterInput.value) || 0);
+          masterSlider.value = Math.min(val, 20000);
+          applyMasterBudget(val);
+        });
+
+        masterSlider.addEventListener('input', () => {
+          const raw = parseFloat(masterSlider.value) || 0;
+          const snapped = snapToStep(raw, state.sliderStep);
+          masterSlider.value = snapped;
+          masterInput.value = snapped;
+          applyMasterBudget(snapped);
+        });
+
+        // Preset Buttons
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = PRESETS[btn.dataset.preset];
+            if (!p) return;
+            state.monthly = { ...p };
+            CATEGORIES.forEach((c) => {
+              document.getElementById(`input-${c.id}`).value = state.monthly[c.id];
+              document.getElementById(`slider-${c.id}`).value = Math.min(state.monthly[c.id], c.maxSlider);
+            });
+            updateUI(true);
+          });
+        });
+
+        // Vista Flex Selector
+        document.querySelectorAll('.flex-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.flexPerk = btn.dataset.flex;
+            updateUI(false);
+          });
+        });
+
+        // Valuation Selector
+        document.querySelectorAll('.val-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.valuation = parseFloat(btn.dataset.val);
+            updateUI(false);
+          });
+        });
+
+        // Welcome Payload Toggle
+        document.getElementById('subToggleBtn').addEventListener('click', () => {
+          state.includeSub = !state.includeSub;
+          updateUI(false);
+        });
+
+        // Copy Mission Summary
+        document.getElementById('copySummaryBtn').addEventListener('click', () => {
+          const res = calculateExtraction(state.monthly, state.flexPerk, state.includeSub);
+          const ptsVal = calcPointsDollarValue(res.totalPts, state.valuation);
+          const portal125Val = calcPortal125Dollars(res.totalPts);
+          const perkNames = {
+            base2x: '2.0X Base Accelerator (≤$30K/yr)',
+            portal125: '1.25¢ Hotels & Cars Portal (≤150K UR/yr)',
+            lounge: '6 Pooled Lounge Visits',
+            ihg: 'IHG Platinum + $150 Credit'
+          };
+          const perkCash = state.flexPerk === 'lounge' ? 180 : (state.flexPerk === 'ihg' ? 150 : 0);
+          const netVal = ptsVal + 200 + perkCash - 450;
+
+          const summary = [
+            'SAPPHIRE VISTA // POINTS EDGE MISSION SUMMARY',
+            `Monthly Spend: ${fmtUSD(res.totalAnnualSpend / 12)}/mo (${fmtUSD(res.totalAnnualSpend)}/yr)`,
+            `Locked Vista Flex: ${perkNames[state.flexPerk]}`,
+            `Total Annual Points: ${fmtInt(res.totalPts)} UR (${res.blendedRate.toFixed(2)}X blended${res.subQualified ? ' + 75K SUB' : ''})`,
+            `Value @ ${state.valuation.toFixed(2)}¢: ${fmtUSD(ptsVal)} | 1.25¢ Portal Floor: ${fmtUSD(portal125Val)}`,
+            `Net Annual Value (incl. $200 Credit - $450 AF): ${fmtSignedUSD(netVal)}`
+          ].join('\n');
+
+          copyToClipboard(summary, 'MISSION SUMMARY COPIED TO CLIPBOARD');
+        });
+
+        // Copy Shareable Link
+        document.getElementById('copyLinkBtn').addEventListener('click', () => {
+          syncURL();
+          copyToClipboard(window.location.href, 'SHARE LINK COPIED TO CLIPBOARD');
+        });
+      }
+
+      // Initialize Application
+      renderCategoryControls();
+      loadFromURL();
+      initEvents();
+      updateUI(true);
+    })();
+  </script>
+</body>
+</html>
