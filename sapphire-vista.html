@@ -3,488 +3,706 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>POINTS_EDGE // CHASE SAPPHIRE VISTA</title>
+  <title>THE POINTS EDGE // CHASE SAPPHIRE VISTA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Tomorrow:wght@400;500;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg:#000000;
-      --border:rgba(255,102,0,.24);
-      --orange:#FF6600;
-      --green:#00FF9F;
-      --blue:#00D9FF;
-      --chase:#00A3FF;
-      --white:#F7F7F7;
-      --muted:#7D7D7D;
-      --scan:rgba(255,255,255,.03);
-      --shadow-orange:0 0 24px rgba(255,102,0,.12);
-      --shadow-green:0 0 20px rgba(0,255,159,.14);
-      --shadow-blue:0 0 20px rgba(0,217,255,.16);
-      --radius:18px;
+      --bg-void: #05020d;
+      --bg-deep: #0b061a;
+      --panel-bg: rgba(14, 9, 32, 0.88);
+      --cyan: #00f5ff;
+      --magenta: #ff2a85;
+      --purple: #9d4edd;
+      --gold: #ffbe0b;
+      --emerald: #00ff9f;
+      --text-main: #f4f1ff;
+      --text-muted: #988eb8;
+      --glow-cyan: 0 0 18px rgba(0, 245, 255, 0.42);
+      --glow-magenta: 0 0 18px rgba(255, 42, 133, 0.42);
     }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{
-      margin:0;
-      min-height:100vh;
-      background:linear-gradient(to bottom,rgba(255,255,255,.015) 1px,transparent 1px),
-                 linear-gradient(to right,rgba(255,102,0,.04) 1px,transparent 1px),
-                 radial-gradient(circle at 20% 0%,rgba(0,163,255,.10),transparent 30%),
-                 radial-gradient(circle at 85% 15%,rgba(255,102,0,.08),transparent 24%),
-                 #000;
-      background-size:100% 4px,40px 40px,auto,auto,auto;
-      color:var(--white);
-      font-family:'Roboto Mono','Courier New',monospace;
-      overflow-x:hidden;
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 42, 133, 0.16), transparent 36%),
+        radial-gradient(circle at 82% 18%, rgba(0, 245, 255, 0.16), transparent 36%),
+        radial-gradient(circle at 50% 85%, rgba(157, 78, 221, 0.18), transparent 45%),
+        linear-gradient(180deg, #05020d 0%, #0d0622 55%, #14082e 100%);
+      color: var(--text-main);
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+      position: relative;
     }
-    .scanlines::before{
-      content:"";position:fixed;inset:0;pointer-events:none;
-      background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,var(--scan) 4px);
-      opacity:.28;mix-blend-mode:screen;z-index:1;
+
+    /* Retrofuturistic Perspective Synthwave Horizon Grid */
+    .synth-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(0, 245, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 42, 133, 0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 45%, transparent 92%);
     }
-    .scanline-sweep{
-      position:fixed;left:0;top:0;width:100%;height:3px;
-      background:linear-gradient(90deg,transparent,rgba(0,163,255,.25),transparent);
-      box-shadow:0 0 18px rgba(0,163,255,.18);
-      animation:sweep 14s linear infinite;pointer-events:none;z-index:2;
+
+    /* Subtle CRT Scanlines */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.24) 3px,
+        rgba(0, 0, 0, 0.24) 4px
+      );
+      opacity: 0.45;
     }
-    @keyframes sweep{0%{transform:translateY(-10vh)}100%{transform:translateY(110vh)}}
-    @keyframes lightning{
-      0%,100%{box-shadow:inset 0 0 0 1px var(--border),0 0 0 rgba(255,102,0,0)}
-      4%{box-shadow:inset 0 0 0 1px rgba(255,102,0,.7),0 0 20px rgba(255,102,0,.18)}
-      6%{box-shadow:inset 0 0 0 1px rgba(0,217,255,.5),0 0 22px rgba(0,217,255,.12)}
-      7%{box-shadow:inset 0 0 0 1px rgba(255,102,0,.9),0 0 28px rgba(255,102,0,.2)}
-      12%{box-shadow:inset 0 0 0 1px var(--border),0 0 0 rgba(255,102,0,0)}
+
+    .hud-wrapper {
+      position: relative;
+      z-index: 2;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
     }
-    .hud-shell{position:relative;z-index:3;max-width:1480px;margin:0 auto;padding:20px 24px 28px}
-    .hud-panel{
-      position:relative;
-      background:linear-gradient(180deg,rgba(16,16,16,.96),rgba(7,7,7,.94));
-      border:1px solid var(--border);
-      border-radius:var(--radius);
-      box-shadow:var(--shadow-orange);
-      overflow:hidden;
-      animation:lightning 5.5s linear infinite;
+
+    /* Chamfered Neon HUD Frame */
+    .cyber-panel {
+      position: relative;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 245, 255, 0.28);
+      border-radius: 14px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(0, 245, 255, 0.04);
+      overflow: hidden;
     }
-    .hud-panel::before,.hud-panel::after{content:"";position:absolute;width:22px;height:22px;border-color:var(--orange);opacity:.8}
-    .hud-panel::before{top:10px;left:10px;border-top:2px solid var(--orange);border-left:2px solid var(--orange)}
-    .hud-panel::after{right:10px;bottom:10px;border-right:2px solid var(--orange);border-bottom:2px solid var(--orange)}
-    .hud-panel.blue-frame::before,.hud-panel.blue-frame::after{border-color:var(--blue)}
-    .hud-panel.green-frame::before,.hud-panel.green-frame::after{border-color:var(--green)}
-    .hud-header,.section-title,.metric-value,.status-text{font-family:'Tomorrow',sans-serif}
-    .hud-header{letter-spacing:.06em;text-transform:uppercase;color:var(--orange);text-shadow:0 0 10px rgba(255,102,0,.35)}
-    .mono-muted{color:var(--muted);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase}
-    .blue-glow{color:var(--blue);text-shadow:0 0 10px rgba(0,217,255,.35)}
-    .green-glow{color:var(--green);text-shadow:0 0 10px rgba(0,255,159,.35)}
-    .orange-glow{color:var(--orange);text-shadow:0 0 10px rgba(255,102,0,.35)}
-    .chase-blue{color:#00A3FF;text-shadow:0 0 10px rgba(0,163,255,.38)}
-    .metric-card{min-height:142px;padding:1.1rem;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,rgba(10,10,10,.9),rgba(2,2,2,.92));min-width:0}
-    .metric-value{font-size:clamp(2rem,1.9rem + 1.5vw,3.9rem);line-height:.92;font-weight:800;letter-spacing:-.04em}
-    .sub-grid{display:grid;gap:1.25rem}
-    @media (min-width:1100px){.sub-grid{grid-template-columns:1.12fr .88fr}}
-    .input-grid{display:grid;gap:1.1rem}
-    .spend-block{padding-bottom:1rem;border-bottom:1px solid rgba(255,255,255,.07)}
-    .spend-block:last-child{border-bottom:none;padding-bottom:0}
-    .spend-controls{display:grid;grid-template-columns:1fr 125px;gap:.85rem;align-items:center}
-    label{display:block;margin-bottom:.32rem;color:#9a9a9a;font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
-    input[type="number"]{
-      width:100%;min-height:42px;padding:.55rem .75rem;border-radius:12px;
-      border:1px solid rgba(255,102,0,.28);background:rgba(0,0,0,.88);
-      color:var(--orange);outline:none;font-family:'Roboto Mono',monospace;font-size:.9rem;
+
+    .cyber-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--magenta), var(--cyan), var(--magenta));
+      opacity: 0.85;
     }
-    input[type="number"]:focus{border-color:rgba(255,102,0,.95);box-shadow:0 0 0 3px rgba(255,102,0,.12)}
-    input[type="range"]{
-      -webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;
-      background:rgba(255,255,255,.12);outline:none;cursor:pointer;
+
+    .cyber-panel.magenta-accent {
+      border-color: rgba(255, 42, 133, 0.34);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(255, 42, 133, 0.05);
     }
-    input[type="range"]::-webkit-slider-thumb{
-      -webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;
-      background:var(--orange);border:2px solid #000;box-shadow:0 0 12px rgba(255,102,0,.65);cursor:pointer;
+
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
+
+    .chrome-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 15%, #9bf8ff 52%, #00f5ff 88%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(0, 245, 255, 0.38));
     }
-    input[type="range"]::-moz-range-thumb{
-      width:18px;height:18px;border-radius:50%;background:var(--orange);
-      border:2px solid #000;box-shadow:0 0 12px rgba(255,102,0,.65);cursor:pointer;
+
+    .neon-cyan { color: var(--cyan); text-shadow: var(--glow-cyan); }
+    .neon-magenta { color: var(--magenta); text-shadow: var(--glow-magenta); }
+    .neon-gold { color: var(--gold); text-shadow: 0 0 14px rgba(255, 190, 11, 0.38); }
+    .neon-emerald { color: var(--emerald); text-shadow: 0 0 14px rgba(0, 255, 159, 0.38); }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.95rem;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 245, 255, 0.4);
+      background: rgba(0, 245, 255, 0.08);
+      color: var(--cyan);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 180ms ease;
     }
-    input[type="checkbox"]{width:0;height:0;opacity:0;position:absolute}
-    .toggle-wrap{
-      display:flex;align-items:center;justify-content:space-between;gap:1rem;
-      padding:.95rem 1rem;border:1px solid rgba(0,217,255,.25);border-radius:14px;
-      background:rgba(0,217,255,.05);box-shadow:var(--shadow-blue);
+    .nav-pill:hover {
+      background: rgba(0, 245, 255, 0.2);
+      border-color: var(--cyan);
+      box-shadow: var(--glow-cyan);
     }
-    .toggle{
-      position:relative;width:66px;height:34px;background:rgba(255,255,255,.08);
-      border:1px solid rgba(255,255,255,.12);border-radius:999px;display:inline-block;
-      transition:background 180ms ease;cursor:pointer;flex-shrink:0;
+
+    /* Sliders & Inputs */
+    .spend-row {
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .toggle::after{
-      content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:999px;
-      background:var(--orange);box-shadow:0 0 14px rgba(255,102,0,.3);
-      transition:transform 180ms ease,background 180ms ease;
+    .spend-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
     }
-    input[type="checkbox"]:checked + .toggle{background:rgba(0,255,159,.16);border-color:rgba(0,255,159,.45)}
-    input[type="checkbox"]:checked + .toggle::after{transform:translateX(32px);background:var(--green);box-shadow:0 0 14px rgba(0,255,159,.35)}
-    .status-pill{
-      display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .75rem;border-radius:999px;
-      border:1px solid rgba(0,255,159,.22);background:rgba(0,255,159,.08);color:var(--green);
-      font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;
+
+    .control-pair {
+      display: grid;
+      grid-template-columns: 1fr 124px;
+      gap: 0.9rem;
+      align-items: center;
     }
-    .status-pill.fail{border-color:rgba(255,102,0,.24);background:rgba(255,102,0,.08);color:var(--orange)}
-    .tiny{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
-    .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,102,0,.5),transparent)}
-    .table-mini{display:grid;gap:.8rem}
-    .table-mini-row{
-      display:flex;align-items:center;justify-content:space-between;gap:1rem;
-      padding-bottom:.55rem;border-bottom:1px solid rgba(255,255,255,.06);
-      font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;
+
+    input[type="number"] {
+      width: 100%;
+      height: 40px;
+      padding: 0 0.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 245, 255, 0.38);
+      background: rgba(5, 2, 16, 0.9);
+      color: var(--cyan);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
     }
-    .chart-wrap{position:relative;min-height:300px}
-    .blue-frame{border-color:rgba(0,217,255,.26);box-shadow:var(--shadow-blue)}
-    .green-frame{border-color:rgba(0,255,159,.25);box-shadow:var(--shadow-green)}
-    .mission-note{color:#a9a9a9;font-size:.82rem;line-height:1.6}
-    .nav-btn{
-      display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .9rem;border-radius:10px;
-      border:1px solid rgba(0,217,255,.35);background:rgba(0,217,255,.08);color:var(--blue);
-      font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;
-      transition:all 160ms ease;
+    input[type="number"]:focus {
+      border-color: var(--magenta);
+      box-shadow: var(--glow-magenta);
     }
-    .nav-btn:hover{background:rgba(0,217,255,.18);border-color:var(--blue);box-shadow:0 0 14px rgba(0,217,255,.25)}
-    .perk-chip{
-      padding:.65rem .85rem;border-radius:12px;border:1px solid rgba(0,163,255,.28);
-      background:rgba(0,163,255,.06);font-size:.76rem;color:#d6ecff;
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 42, 133, 0.45), rgba(0, 245, 255, 0.45));
+      outline: none;
+      cursor: pointer;
     }
-    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      transform: rotate(45deg);
+      background: var(--cyan);
+      border: 2px solid #05020d;
+      box-shadow: 0 0 12px var(--cyan);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      transform: rotate(45deg);
+      background: var(--cyan);
+      border: 2px solid #05020d;
+      box-shadow: 0 0 12px var(--cyan);
+      cursor: pointer;
+    }
+
+    /* Toggle Switch */
+    input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .booster-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 42, 133, 0.35);
+      background: linear-gradient(90deg, rgba(255, 42, 133, 0.08), rgba(0, 245, 255, 0.06));
+    }
+    .cyber-switch {
+      position: relative;
+      width: 64px;
+      height: 32px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(0, 245, 255, 0.35);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 200ms ease;
+    }
+    .cyber-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--magenta);
+      box-shadow: 0 0 12px var(--magenta);
+      transition: transform 200ms ease, background 200ms ease, box-shadow 200ms ease;
+    }
+    input[type="checkbox"]:checked + .cyber-switch {
+      background: rgba(0, 245, 255, 0.18);
+      border-color: var(--cyan);
+    }
+    input[type="checkbox"]:checked + .cyber-switch::after {
+      transform: translateX(30px);
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+    }
+
+    /* KPI Readouts */
+    .kpi-tile {
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 136px;
+    }
+    .kpi-number {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.9rem, 2.5vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .spec-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.95rem;
+    }
+    .spec-line:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .perk-card {
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 245, 255, 0.24);
+      background: rgba(0, 245, 255, 0.05);
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid rgba(0, 245, 255, 0.35);
+      background: rgba(0, 245, 255, 0.1);
+      color: var(--cyan);
+    }
+    .status-badge.inactive {
+      border-color: rgba(255, 42, 133, 0.35);
+      background: rgba(255, 42, 133, 0.1);
+      color: var(--magenta);
+    }
+
+    .chart-box {
+      position: relative;
+      min-height: 290px;
+    }
   </style>
 </head>
-<body class="scanlines">
-<div class="scanline-sweep"></div>
-<main class="hud-shell">
-<a href="#mainContent" class="sr-only">Skip to content</a>
+<body>
+  <div class="synth-grid"></div>
+  <div class="crt-overlay"></div>
 
-<header class="hud-panel blue-frame p-5 md:p-6 mb-5">
-  <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-    <div>
-      <div class="mb-3">
-        <a href="index.html" class="nav-btn">&larr; Return to Mission HUD</a>
-      </div>
-      <p class="mono-muted mb-2">[CONCEPT_DOSSIER] // CHASE SAPPHIRE VISTA // VISA INFINITE</p>
-      <h1 class="hud-header text-3xl md:text-5xl font-extrabold leading-none" style="color:#00A3FF;text-shadow:0 0 12px rgba(0,163,255,.45);">Chase Sapphire Vista</h1>
-      <p class="mission-note mt-2">Lifestyle-to-travel hybrid architecture &mdash; $450 Annual Fee &bull; $0 Authorized Users (Up to 2) &bull; $0 Foreign Transaction Fees</p>
-    </div>
-    <div class="grid gap-2 md:text-right">
-      <div class="tiny text-zinc-500">Net Effective Fee (With 1 Perk)</div>
-      <div id="netFeeDisplay" class="status-text text-3xl font-extrabold green-glow">$300</div>
-      <div class="tiny text-zinc-500">Portal Valuation: 1.25 CPP</div>
-    </div>
-  </div>
-</header>
-
-<section id="mainContent" class="sub-grid">
-  <!-- LEFT COLUMN: CALCULATOR CONTROLS & CARD ARCHITECTURE -->
-  <div class="grid gap-5">
-    <section class="hud-panel p-5 md:p-6" aria-labelledby="spendSimHeading">
-      <div class="flex items-center justify-between gap-4 mb-4">
-        <h2 id="spendSimHeading" class="section-title text-lg md:text-xl orange-glow uppercase tracking-[0.18em]">Monthly Spend Simulator</h2>
-        <div class="tiny text-zinc-500">$1,000 Increments</div>
-      </div>
-
-      <div class="input-grid" id="vistaInputsContainer"></div>
-
-      <div class="divider my-5"></div>
-
-      <div class="toggle-wrap">
+  <main class="hud-wrapper">
+    <!-- HEADER -->
+    <header class="cyber-panel p-6 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
         <div>
-          <div class="section-title blue-glow uppercase tracking-[0.14em] text-sm">2x Unbonused Spend Booster</div>
-          <div class="tiny text-zinc-400 mt-1">Elevates base spend from 1x to 2x on up to $30,000/yr ($2,500/mo cap).</div>
+          <div class="flex flex-wrap items-center gap-3 mb-3">
+            <a href="index.html" class="nav-pill">&larr; The Points Edge Hub</a>
+            <span class="font-mono-tech text-xs tracking-[0.2em] uppercase text-[#ff2a85]">[CONCEPT_DOSSIER // VISA INFINITE]</span>
+          </div>
+          <h1 class="chrome-title text-3xl sm:text-4xl md:text-5xl">Chase Sapphire Vista</h1>
+          <p class="text-[#c5bce0] text-base md:text-lg mt-2 tracking-wide">
+            $450 Annual Fee &bull; $0 Authorized Users (Up to 2) &bull; $0 Foreign Transaction Fees
+          </p>
         </div>
-        <label class="mb-0 relative inline-flex items-center" aria-label="Toggle 2x unbonused spend booster">
-          <input type="checkbox" id="boosterToggle" />
-          <span class="toggle"></span>
-        </label>
-      </div>
-    </section>
 
-    <section class="hud-panel blue-frame p-5 md:p-6" aria-labelledby="specsHeading">
-      <h2 id="specsHeading" class="section-title text-lg chase-blue uppercase tracking-[0.18em] mb-4">Card Architecture &amp; Economics</h2>
-      <div class="table-mini mb-4">
-        <div class="table-mini-row"><span class="text-zinc-400">Chase Travel Portal</span><span class="chase-blue font-bold">6x Flat (Flights, Hotels, Cars, Cruises)</span></div>
-        <div class="table-mini-row"><span class="text-zinc-400">Dining &amp; U.S. Groceries</span><span class="orange-glow font-bold">3x Points (Uncapped)</span></div>
-        <div class="table-mini-row"><span class="text-zinc-400">Transit &amp; Commuting</span><span class="orange-glow font-bold">3x Points (Excludes Gas &amp; EV Charging)</span></div>
-        <div class="table-mini-row"><span class="text-zinc-400">Fitness &amp; Wellness</span><span class="orange-glow font-bold">3x Points (Gyms, Studios, Spa, Health)</span></div>
-        <div class="table-mini-row"><span class="text-zinc-400">Everything Else</span><span class="green-glow font-bold">1x Base (Optional 2x up to $30k/yr)</span></div>
-        <div class="table-mini-row"><span class="text-zinc-400">Portal Redemption Floor</span><span class="green-glow font-bold">1.25 CPP on Hotels &amp; Rental Cars</span></div>
-        <div class="table-mini-row border-b-0 pb-0"><span class="text-zinc-400">World of Hyatt Transfer</span><span class="blue-glow font-bold">4:3 Ratio (Uncapped)</span></div>
-      </div>
-
-      <div class="tiny text-zinc-500 mb-2">Annual Lifestyle Perk Selector (Choose 1 &mdash; Up to $150 Value)</div>
-      <div class="grid gap-2 sm:grid-cols-2">
-        <div class="perk-chip"><strong class="chase-blue">01 //</strong> $150 Annual Chase Travel Hotel Credit</div>
-        <div class="perk-chip"><strong class="chase-blue">02 //</strong> $150 Dining &amp; OpenTable Statement Credit</div>
-        <div class="perk-chip"><strong class="chase-blue">03 //</strong> $150 Fitness Club / Peloton / Equinox Credit</div>
-        <div class="perk-chip"><strong class="chase-blue">04 //</strong> $150 Transit, Rideshare &amp; Tolls Credit</div>
-      </div>
-    </section>
-  </div>
-
-  <!-- RIGHT COLUMN: KPI METRICS, DISTRIBUTION CHART & YIELD BREAKDOWN -->
-  <div class="grid gap-5">
-    <section class="grid gap-4 sm:grid-cols-2">
-      <article class="hud-panel metric-card">
-        <div class="tiny text-zinc-500">Monthly Points Earned</div>
-        <div id="monthlyPts" class="metric-value orange-glow">0</div>
-        <div class="tiny text-zinc-600">ULTIMATE REWARDS PTS</div>
-      </article>
-      <article class="hud-panel metric-card green-frame">
-        <div class="tiny text-zinc-500">Annual Points Inventory</div>
-        <div id="annualPts" class="metric-value green-glow">0</div>
-        <div class="tiny text-zinc-600">ULTIMATE REWARDS PTS</div>
-      </article>
-      <article class="hud-panel metric-card blue-frame">
-        <div class="tiny text-zinc-500">Portal Hotel / Car Value</div>
-        <div id="portalValue" class="metric-value chase-blue">$0</div>
-        <div class="tiny text-zinc-600">USD @ 1.25 CPP</div>
-      </article>
-      <article class="hud-panel metric-card green-frame">
-        <div class="tiny text-zinc-500">Hyatt Transfer Equivalent</div>
-        <div id="hyattPts" class="metric-value green-glow">0</div>
-        <div class="tiny text-zinc-600">WORLD OF HYATT PTS (4:3)</div>
-      </article>
-    </section>
-
-    <section class="hud-panel p-5 md:p-6" aria-labelledby="vistaChartHeading">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-4">
-        <div>
-          <h2 id="vistaChartHeading" class="section-title text-lg orange-glow uppercase tracking-[0.18em]">Annual Yield Distribution</h2>
-          <p class="mission-note">Breakdown of annual Ultimate Rewards generation by spend channel.</p>
+        <div class="flex sm:items-center gap-6 lg:text-right border-t lg:border-t-0 pt-4 lg:pt-0 border-white/10">
+          <div>
+            <div class="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#988eb8]">Effective Net Fee</div>
+            <div class="font-orbitron text-3xl md:text-4xl font-extrabold neon-emerald">$300</div>
+            <div class="font-mono-tech text-xs text-[#988eb8]">After 1x $150 Lifestyle Perk</div>
+          </div>
+          <div class="h-12 w-px bg-white/10 hidden sm:block"></div>
+          <div>
+            <div class="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#988eb8]">Portal Floor</div>
+            <div class="font-orbitron text-3xl md:text-4xl font-extrabold neon-cyan">1.25&cent;</div>
+            <div class="font-mono-tech text-xs text-[#988eb8]">Hotels &amp; Rental Cars</div>
+          </div>
         </div>
-        <div id="boosterStatusPill" class="status-pill fail">1x Base Active</div>
       </div>
-      <div class="chart-wrap"><canvas id="vistaChart"></canvas></div>
+    </header>
+
+    <!-- MAIN TWO-COLUMN GRID -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+      <!-- LEFT COLUMN (5 COLS): SIMULATOR INPUTS + CARD ARCHITECTURE -->
+      <div class="xl:col-span-5 flex flex-col gap-6">
+        <section class="cyber-panel p-6" aria-labelledby="simHeading">
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <h2 id="simHeading" class="font-orbitron text-lg font-bold uppercase tracking-[0.14em] neon-cyan">Monthly Spend Telemetry</h2>
+            <span class="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#ff2a85]">$1,000 Steps</span>
+          </div>
+
+          <div class="flex flex-col gap-4" id="vistaInputs"></div>
+
+          <div class="my-5 h-px bg-gradient-to-r from-transparent via-[#ff2a85]/50 to-transparent"></div>
+
+          <div class="booster-box">
+            <div>
+              <div class="font-orbitron text-sm font-bold uppercase tracking-[0.1em] neon-magenta">2x Unbonused Spend Option</div>
+              <div class="text-sm text-[#c5bce0] mt-0.5">Boosts base spend from 1x to 2x up to $30,000/yr ($2,500/mo cap).</div>
+            </div>
+            <label class="relative inline-flex items-center mb-0" aria-label="Toggle 2x Unbonused Spend Option">
+              <input type="checkbox" id="boosterToggle" />
+              <span class="cyber-switch"></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="cyber-panel magenta-accent p-6" aria-labelledby="specsHeading">
+          <h2 id="specsHeading" class="font-orbitron text-lg font-bold uppercase tracking-[0.14em] neon-magenta mb-4">Card Earning &amp; Redemption Specs</h2>
+          <div class="mb-5">
+            <div class="spec-line">
+              <span class="text-[#b8afd6]">Chase Travel Portal</span>
+              <span class="font-orbitron text-sm font-bold neon-cyan">6x Flat (All Travel)</span>
+            </div>
+            <div class="spec-line">
+              <span class="text-[#b8afd6]">Dining &amp; U.S. Groceries</span>
+              <span class="font-orbitron text-sm font-bold neon-magenta">3x Uncapped</span>
+            </div>
+            <div class="spec-line">
+              <span class="text-[#b8afd6]">Transit &amp; Commuting</span>
+              <span class="font-orbitron text-sm font-bold neon-magenta">3x (Excl. Gas &amp; EV)</span>
+            </div>
+            <div class="spec-line">
+              <span class="text-[#b8afd6]">Fitness &amp; Wellness</span>
+              <span class="font-orbitron text-sm font-bold neon-magenta">3x (Gyms, Spa, Health)</span>
+            </div>
+            <div class="spec-line">
+              <span class="text-[#b8afd6]">Unbonused Base Spend</span>
+              <span class="font-orbitron text-sm font-bold neon-emerald">1x (or 2x up to $30k/yr)</span>
+            </div>
+            <div class="spec-line">
+              <span class="text-[#b8afd6]">Chase Travel Redemption</span>
+              <span class="font-orbitron text-sm font-bold neon-cyan">1.25 CPP (Hotels &amp; Cars)</span>
+            </div>
+            <div class="spec-line">
+              <span class="text-[#b8afd6]">World of Hyatt Transfer</span>
+              <span class="font-orbitron text-sm font-bold neon-gold">4:3 Ratio (Uncapped)</span>
+            </div>
+          </div>
+
+          <div class="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#988eb8] mb-2.5">Annual Perk Selector (Pick 1 &mdash; $150 Value)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="perk-card"><span class="font-mono-tech neon-cyan font-bold">01 //</span> $150 Chase Travel Hotel Credit</div>
+            <div class="perk-card"><span class="font-mono-tech neon-cyan font-bold">02 //</span> $150 Dining &amp; OpenTable Credit</div>
+            <div class="perk-card"><span class="font-mono-tech neon-cyan font-bold">03 //</span> $150 Fitness Club &amp; Studio Credit</div>
+            <div class="perk-card"><span class="font-mono-tech neon-cyan font-bold">04 //</span> $150 Transit, Rideshare &amp; Tolls</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN (7 COLS): KPI CARDS, CHART & NET ECONOMICS LEDGER -->
+      <div class="xl:col-span-7 flex flex-col gap-6">
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <article class="cyber-panel kpi-tile">
+            <div class="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#988eb8]">Monthly Points Yield</div>
+            <div id="monthlyPts" class="kpi-number neon-cyan">0</div>
+            <div class="font-mono-tech text-xs uppercase tracking-[0.14em] text-[#7a7099]">Ultimate Rewards / Mo</div>
+          </article>
+
+          <article class="cyber-panel kpi-tile">
+            <div class="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#988eb8]">Annual Points Inventory</div>
+            <div id="annualPts" class="kpi-number neon-emerald">0</div>
+            <div class="font-mono-tech text-xs uppercase tracking-[0.14em] text-[#7a7099]">Ultimate Rewards / Yr</div>
+          </article>
+
+          <article class="cyber-panel magenta-accent kpi-tile">
+            <div class="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#988eb8]">Portal Hotel &amp; Car Value</div>
+            <div id="portalValue" class="kpi-number neon-magenta">$0</div>
+            <div class="font-mono-tech text-xs uppercase tracking-[0.14em] text-[#7a7099]">Valued @ 1.25 CPP</div>
+          </article>
+
+          <article class="cyber-panel kpi-tile">
+            <div class="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#988eb8]">World of Hyatt Equivalent</div>
+            <div id="hyattPts" class="kpi-number neon-gold">0</div>
+            <div class="font-mono-tech text-xs uppercase tracking-[0.14em] text-[#7a7099]">Transferred @ 4:3 Ratio</div>
+          </article>
+        </section>
+
+        <section class="cyber-panel p-6" aria-labelledby="chartHeading">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div>
+              <h2 id="chartHeading" class="font-orbitron text-lg font-bold uppercase tracking-[0.14em] neon-cyan">Annual Points Distribution</h2>
+              <p class="text-sm text-[#b8afd6]">Annualized Ultimate Rewards output across each spending lane.</p>
+            </div>
+            <span id="boosterBadge" class="status-badge inactive">1x Base Rate</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="vistaChart"></canvas>
+          </div>
+        </section>
+
+        <section class="cyber-panel magenta-accent p-6" aria-labelledby="ledgerHeading">
+          <h2 id="ledgerHeading" class="font-orbitron text-lg font-bold uppercase tracking-[0.14em] neon-magenta mb-4">Net Yield &amp; IHG Double-Dip Strategy</h2>
+          <div class="mb-4">
+            <div class="spec-line">
+              <span class="text-[#b8afd6]">Total Annual Spend</span>
+              <span id="annualSpend" class="font-orbitron font-bold neon-cyan">$0</span>
+            </div>
+            <div class="spec-line">
+              <span class="text-[#b8afd6]">Effective Return on Spend (Portal @ 1.25&cent;)</span>
+              <span id="effectiveReturn" class="font-orbitron font-bold neon-emerald">0.00%</span>
+            </div>
+            <div class="spec-line">
+              <span class="text-[#b8afd6]">Net Annual Fee ($450 AF &minus; $150 Perk)</span>
+              <span class="font-orbitron font-bold text-[#f4f1ff]">-$300</span>
+            </div>
+            <div class="spec-line">
+              <span class="text-[#b8afd6]">Net Annual Value Above Fee</span>
+              <span id="netValue" class="font-orbitron font-bold neon-emerald">$0</span>
+            </div>
+          </div>
+          <p class="text-sm text-[#b8afd6] leading-relaxed">
+            <strong class="neon-cyan">Tactical Note:</strong> Redeeming Ultimate Rewards at 1.25&cent; per point through Chase Travel on IHG stays unlocks true double-dipping&mdash;stretching points 25% further while still earning IHG One Rewards base points, Platinum/Diamond elite bonuses, and elite qualifying nights.
+          </p>
+        </section>
+      </div>
     </section>
+  </main>
 
-    <section class="hud-panel p-5 md:p-6" aria-labelledby="netSummaryHeading">
-      <h2 id="netSummaryHeading" class="section-title text-base blue-glow uppercase tracking-[0.18em] mb-4">Annual Value &amp; IHG Double-Dip Ledger</h2>
-      <div class="table-mini">
-        <div class="table-mini-row"><span class="text-zinc-400">Total Annual Card Spend</span><span id="totalAnnualSpend" class="orange-glow">$0</span></div>
-        <div class="table-mini-row"><span class="text-zinc-400">Effective Return on Spend (Portal @ 1.25cpp)</span><span id="effectiveReturn" class="green-glow">0.00%</span></div>
-        <div class="table-mini-row"><span class="text-zinc-400">Annual Fee Less 1x $150 Lifestyle Perk</span><span class="text-zinc-300">-$300</span></div>
-        <div class="table-mini-row border-b-0 pb-0"><span class="text-zinc-400">Net Annual Value (After $300 Net Fee)</span><span id="netAnnualValue" class="green-glow font-bold">$0</span></div>
-      </div>
-      <p class="mission-note mt-3">Note: Redeeming points at 1.25 cpp through Chase Travel for IHG stays preserves elite night credits and Platinum/Diamond point earning on eligible rates.</p>
-    </section>
-  </div>
-</section>
-</main>
+  <script>
+    const categories = [
+      { key: 'portal', label: 'Chase Travel Portal (6x)', mult: 6, def: 1000, max: 15000, color: '#00f5ff' },
+      { key: 'dining', label: 'Dining (3x)', mult: 3, def: 1000, max: 15000, color: '#ff2a85' },
+      { key: 'groceries', label: 'U.S. Groceries (3x)', mult: 3, def: 1000, max: 15000, color: '#ff6ba8' },
+      { key: 'transit', label: 'Transit & Commuting (3x)', mult: 3, def: 0, max: 10000, color: '#9d4edd' },
+      { key: 'fitness', label: 'Fitness & Wellness (3x)', mult: 3, def: 0, max: 10000, color: '#ffbe0b' },
+      { key: 'unbonused', label: 'Unbonused Spend (1x / 2x)', mult: 1, def: 2000, max: 25000, color: '#00ff9f' }
+    ];
 
-<script>
-const vistaCategories = [
-  { key: 'portal', label: 'Chase Travel Portal (6x)', mult: 6, defaultVal: 1000, max: 15000, color: '#00A3FF' },
-  { key: 'dining', label: 'Dining (3x)', mult: 3, defaultVal: 1000, max: 15000, color: '#FF6600' },
-  { key: 'groceries', label: 'U.S. Groceries (3x)', mult: 3, defaultVal: 1000, max: 15000, color: '#FF8533' },
-  { key: 'transit', label: 'Transit & Commuting (3x)', mult: 3, defaultVal: 0, max: 10000, color: '#00D9FF' },
-  { key: 'fitness', label: 'Fitness & Wellness (3x)', mult: 3, defaultVal: 0, max: 10000, color: '#7CFFB2' },
-  { key: 'unbonused', label: 'Unbonused Everyday Spend (1x / 2x)', mult: 1, defaultVal: 2000, max: 25000, color: '#00FF9F' }
-];
+    let vistaChart;
 
-let vistaChart;
+    const fmtInt = (n) => Math.round(n).toLocaleString();
+    const fmtDollar = (n) => {
+      const r = Math.round(n);
+      return (r < 0 ? '-$' : '$') + Math.abs(r).toLocaleString();
+    };
 
-function fmtNum(v) { return Math.round(v).toLocaleString(); }
-function fmtUsd(v) {
-  const rounded = Math.round(v);
-  return (rounded < 0 ? '-$' : '$') + Math.abs(rounded).toLocaleString();
-}
+    function buildUI() {
+      const container = document.getElementById('vistaInputs');
+      container.innerHTML = categories.map(c => `
+        <div class="spend-row">
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="${c.key}Num" class="font-orbitron text-xs font-bold uppercase tracking-[0.1em] text-[#e6e0fa]">${c.label}</label>
+            <span class="font-mono-tech text-xs text-[#988eb8]">USD / MO</span>
+          </div>
+          <div class="control-pair">
+            <input type="range" id="${c.key}Range" min="0" max="${c.max}" step="1000" value="${c.def}" />
+            <input type="number" id="${c.key}Num" min="0" step="1000" value="${c.def}" />
+          </div>
+        </div>
+      `).join('');
 
-function buildVistaInputs() {
-  const container = document.getElementById('vistaInputsContainer');
-  container.innerHTML = vistaCategories.map(cat => `
-    <div class="spend-block">
-      <div class="flex justify-between items-center mb-2">
-        <label for="${cat.key}Number" class="mb-0">${cat.label}</label>
-        <span class="tiny text-zinc-500">MONTHLY USD</span>
-      </div>
-      <div class="spend-controls">
-        <input type="range" id="${cat.key}Range" min="0" max="${cat.max}" step="1000" value="${cat.defaultVal}" />
-        <input type="number" id="${cat.key}Number" min="0" step="1000" value="${cat.defaultVal}" />
-      </div>
-    </div>
-  `).join('');
+      categories.forEach(c => {
+        const slider = document.getElementById(c.key + 'Range');
+        const num = document.getElementById(c.key + 'Num');
 
-  vistaCategories.forEach(cat => {
-    const rangeEl = document.getElementById(cat.key + 'Range');
-    const numEl = document.getElementById(cat.key + 'Number');
-    rangeEl.addEventListener('input', () => {
-      numEl.value = rangeEl.value;
-      refreshVista();
-    });
-    numEl.addEventListener('input', () => {
-      const val = Math.max(0, parseFloat(numEl.value) || 0);
-      if (val <= cat.max) rangeEl.value = val;
-      refreshVista();
-    });
-  });
+        slider.addEventListener('input', () => {
+          num.value = slider.value;
+          updateAll();
+        });
 
-  document.getElementById('boosterToggle').addEventListener('change', refreshVista);
-}
+        num.addEventListener('input', () => {
+          const val = Math.max(0, parseFloat(num.value) || 0);
+          if (val <= c.max) slider.value = val;
+          updateAll();
+        });
+      });
 
-function calculateVista() {
-  const boosterActive = document.getElementById('boosterToggle').checked;
-  let totalMonthlySpend = 0;
-  let monthlyPts = 0;
-  const chartData = [];
-
-  vistaCategories.forEach(cat => {
-    const spend = Math.max(0, parseFloat(document.getElementById(cat.key + 'Number').value) || 0);
-    totalMonthlySpend += spend;
-    let earnedMonthly = 0;
-
-    if (cat.key === 'unbonused') {
-      if (boosterActive) {
-        const boostedSpend = Math.min(spend, 2500); // $30,000/yr cap = $2,500/mo
-        const overflowSpend = Math.max(0, spend - 2500);
-        earnedMonthly = (boostedSpend * 2) + (overflowSpend * 1);
-      } else {
-        earnedMonthly = spend * 1;
-      }
-    } else {
-      earnedMonthly = spend * cat.mult;
+      document.getElementById('boosterToggle').addEventListener('change', updateAll);
     }
 
-    monthlyPts += earnedMonthly;
-    chartData.push({
-      label: cat.label.replace(/ \(.*\)/, '').toUpperCase(),
-      annualPts: earnedMonthly * 12,
-      color: cat.color
-    });
-  });
+    function computeState() {
+      const boosterOn = document.getElementById('boosterToggle').checked;
+      let monthlySpend = 0;
+      let monthlyPts = 0;
+      const series = [];
 
-  const annualPts = monthlyPts * 12;
-  const portalValue = annualPts * 0.0125;
-  const hyattPts = annualPts * 0.75; // 4:3 transfer ratio
-  const totalAnnualSpend = totalMonthlySpend * 12;
-  const effectiveReturn = totalAnnualSpend > 0 ? (portalValue / totalAnnualSpend) * 100 : 0;
-  const netAnnualValue = portalValue - 300; // $450 AF - $150 selected perk
+      categories.forEach(c => {
+        const spend = Math.max(0, parseFloat(document.getElementById(c.key + 'Num').value) || 0);
+        monthlySpend += spend;
+        let pts = 0;
 
-  return {
-    boosterActive,
-    monthlyPts,
-    annualPts,
-    portalValue,
-    hyattPts,
-    totalAnnualSpend,
-    effectiveReturn,
-    netAnnualValue,
-    chartData
-  };
-}
-
-const valueLabelPlugin = {
-  id: 'valueLabelPlugin',
-  afterDatasetsDraw(chart) {
-    const { ctx } = chart;
-    ctx.save();
-    ctx.font = '700 11px Roboto Mono';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#A0A0A0';
-    const meta = chart.getDatasetMeta(0);
-    chart.data.datasets[0].data.forEach((value, index) => {
-      const bar = meta.data[index];
-      if (!bar || value <= 0) return;
-      ctx.fillText(Math.round(value).toLocaleString(), bar.x + 10, bar.y);
-    });
-    ctx.restore();
-  }
-};
-
-function initVistaChart() {
-  const ctx = document.getElementById('vistaChart').getContext('2d');
-  vistaChart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: [],
-      datasets: [{
-        data: [],
-        backgroundColor: [],
-        borderColor: [],
-        borderWidth: 1,
-        borderRadius: 8,
-        barThickness: 18
-      }]
-    },
-    options: {
-      indexAxis: 'y',
-      responsive: true,
-      maintainAspectRatio: false,
-      layout: { padding: { right: 75 } },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: '#050505',
-          borderColor: 'rgba(0,163,255,0.35)',
-          borderWidth: 1,
-          titleFont: { family: 'Tomorrow', size: 11, weight: '700' },
-          bodyFont: { family: 'Roboto Mono', size: 11 },
-          callbacks: {
-            label: (context) => `${Math.round(context.raw).toLocaleString()} pts annually`
+        if (c.key === 'unbonused') {
+          if (boosterOn) {
+            const capped = Math.min(spend, 2500); // $30,000/yr = $2,500/mo
+            const extra = Math.max(0, spend - 2500);
+            pts = (capped * 2) + (extra * 1);
+          } else {
+            pts = spend;
           }
+        } else {
+          pts = spend * c.mult;
         }
-      },
-      scales: {
-        x: {
-          beginAtZero: true,
-          grid: { color: 'rgba(255,255,255,0.05)' },
-          ticks: {
-            color: '#7f7f7f',
-            font: { family: 'Roboto Mono', size: 10 },
-            callback: (val) => Math.round(val).toLocaleString()
+
+        monthlyPts += pts;
+        series.push({
+          label: c.label.replace(/ \(.*\)/, '').toUpperCase(),
+          annualPts: pts * 12,
+          color: c.color
+        });
+      });
+
+      const annualPts = monthlyPts * 12;
+      const portalVal = annualPts * 0.0125;
+      const hyattPts = annualPts * 0.75; // 4:3 transfer
+      const annualSpend = monthlySpend * 12;
+      const effReturn = annualSpend > 0 ? (portalVal / annualSpend) * 100 : 0;
+      const netVal = portalVal - 300; // $450 AF - $150 perk
+
+      return { boosterOn, monthlyPts, annualPts, portalVal, hyattPts, annualSpend, effReturn, netVal, series };
+    }
+
+    const barLabelsPlugin = {
+      id: 'barLabelsPlugin',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        ctx.save();
+        ctx.font = '700 11px "Share Tech Mono", monospace';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#c5bce0';
+        const meta = chart.getDatasetMeta(0);
+        chart.data.datasets[0].data.forEach((v, i) => {
+          const bar = meta.data[i];
+          if (!bar || v <= 0) return;
+          ctx.fillText(Math.round(v).toLocaleString(), bar.x + 10, bar.y);
+        });
+        ctx.restore();
+      }
+    };
+
+    function initChart() {
+      const ctx = document.getElementById('vistaChart').getContext('2d');
+      vistaChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: [],
+          datasets: [{
+            data: [],
+            backgroundColor: [],
+            borderColor: [],
+            borderWidth: 1.5,
+            borderRadius: 6,
+            barThickness: 18
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 76 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(10, 6, 26, 0.96)',
+              borderColor: 'rgba(0, 245, 255, 0.45)',
+              borderWidth: 1,
+              titleFont: { family: 'Orbitron', size: 11, weight: '700' },
+              bodyFont: { family: 'Share Tech Mono', size: 12 },
+              callbacks: {
+                label: (ctx) => `${Math.round(ctx.raw).toLocaleString()} UR pts / year`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: 'rgba(255, 255, 255, 0.06)' },
+              ticks: {
+                color: '#988eb8',
+                font: { family: 'Share Tech Mono', size: 11 },
+                callback: (v) => Math.round(v).toLocaleString()
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                color: '#f4f1ff',
+                font: { family: 'Orbitron', size: 10, weight: '700' }
+              }
+            }
           }
         },
-        y: {
-          grid: { display: false },
-          ticks: {
-            color: '#d5d5d5',
-            font: { family: 'Tomorrow', size: 10, weight: '700' }
-          }
-        }
+        plugins: [barLabelsPlugin]
+      });
+    }
+
+    function updateAll() {
+      const s = computeState();
+      document.getElementById('monthlyPts').textContent = fmtInt(s.monthlyPts);
+      document.getElementById('annualPts').textContent = fmtInt(s.annualPts);
+      document.getElementById('portalValue').textContent = fmtDollar(s.portalVal);
+      document.getElementById('hyattPts').textContent = fmtInt(s.hyattPts);
+      document.getElementById('annualSpend').textContent = fmtDollar(s.annualSpend);
+      document.getElementById('effectiveReturn').textContent = s.effReturn.toFixed(2) + '%';
+
+      const netEl = document.getElementById('netValue');
+      netEl.textContent = fmtDollar(s.netVal);
+      netEl.className = s.netVal >= 0 ? 'font-orbitron font-bold neon-emerald' : 'font-orbitron font-bold neon-magenta';
+
+      const badge = document.getElementById('boosterBadge');
+      if (s.boosterOn) {
+        badge.textContent = '2x Base Booster ($30k Cap)';
+        badge.className = 'status-badge';
+      } else {
+        badge.textContent = '1x Base Rate';
+        badge.className = 'status-badge inactive';
       }
-    },
-    plugins: [valueLabelPlugin]
-  });
-}
 
-function refreshVista() {
-  const state = calculateVista();
-  document.getElementById('monthlyPts').textContent = fmtNum(state.monthlyPts);
-  document.getElementById('annualPts').textContent = fmtNum(state.annualPts);
-  document.getElementById('portalValue').textContent = fmtUsd(state.portalValue);
-  document.getElementById('hyattPts').textContent = fmtNum(state.hyattPts);
-  document.getElementById('totalAnnualSpend').textContent = fmtUsd(state.totalAnnualSpend);
-  document.getElementById('effectiveReturn').textContent = state.effectiveReturn.toFixed(2) + '%';
+      vistaChart.data.labels = s.series.map(d => d.label);
+      vistaChart.data.datasets[0].data = s.series.map(d => d.annualPts);
+      vistaChart.data.datasets[0].backgroundColor = s.series.map(d => d.color + '88');
+      vistaChart.data.datasets[0].borderColor = s.series.map(d => d.color);
+      vistaChart.update();
+    }
 
-  const netEl = document.getElementById('netAnnualValue');
-  netEl.textContent = fmtUsd(state.netAnnualValue);
-  netEl.className = state.netAnnualValue >= 0 ? 'green-glow font-bold' : 'orange-glow font-bold';
-
-  const pill = document.getElementById('boosterStatusPill');
-  if (state.boosterActive) {
-    pill.textContent = '2x Base Booster Active ($30k Cap)';
-    pill.className = 'status-pill';
-  } else {
-    pill.textContent = '1x Base Active';
-    pill.className = 'status-pill fail';
-  }
-
-  vistaChart.data.labels = state.chartData.map(d => d.label);
-  vistaChart.data.datasets[0].data = state.chartData.map(d => d.annualPts);
-  vistaChart.data.datasets[0].backgroundColor = state.chartData.map(d => d.color + 'CC');
-  vistaChart.data.datasets[0].borderColor = state.chartData.map(d => d.color);
-  vistaChart.update();
-}
-
-buildVistaInputs();
-initVistaChart();
-refreshVista();
-</script>
+    buildUI();
+    initChart();
+    updateAll();
+  </script>
 </body>
 </html>
