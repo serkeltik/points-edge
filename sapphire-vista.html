@@ -1045,7 +1045,7 @@
           params.set('flex', state.flexPerk);
           params.set('val', state.valuation.toFixed(2));
           params.set('sub', state.includeSub ? '1' : '0');
-          const newUrl = `${window.location.pathname.replace(/\.html$/, '')}?${params.toString()}`;
+          const newUrl = `${window.location.pathname.replace(/\.html$/, '')}`;
           window.history.replaceState({}, '', newUrl);
         } catch (e) {
           // Safely ignore in restricted sandbox/iFrame environments
